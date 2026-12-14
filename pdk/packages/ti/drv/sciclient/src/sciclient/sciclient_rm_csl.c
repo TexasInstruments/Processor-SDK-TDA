@@ -51,6 +51,7 @@
 #include <ti/drv/udma/src/udmap/csl_udmap.h>
 #include <ti/drv/udma/src/intaggr/csl_intaggr.h>
 #include <ti/csl/csl_intr_router.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_csl.h>
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
@@ -518,7 +519,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
                 irOffset += 64U;
             }
 
-            CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
         }
 
         //TODO: Hack till proper core support in TISCI
@@ -537,7 +538,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #if defined (BUILD_C66X_2)
             irOffset = (req->dst_host_irq - CSLR_C66_COREPAC1_C66_EVENT_IN_C66_1_INTROUTER0_OUTL_54) + 352;
 #endif
-            CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
 
             /* Program C66x IR */
             c66xIrRegs.pIntdRegs       = (CSL_intr_router_intd_cfgRegs *) NULL;
@@ -551,7 +552,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
             c66xIrRegs.pIntrRouterRegs = (CSL_intr_router_cfgRegs *) 0x10000000;
             c66xIrOffset = (req->dst_host_irq - CSLR_C66_COREPAC1_C66_EVENT_IN_C66_1_INTROUTER0_OUTL_54) + 54;
 #endif
-            CSL_intrRouterCfgMux(&c66xIrRegs, 0, c66xIrOffset);
+            Sciclient_cslIntrRouterCfgMux(&c66xIrRegs, 0, c66xIrOffset);
         }
 #endif  /* (BUILD_C66X) */
 
@@ -562,7 +563,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
             if(req->dst_host_irq >= CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_ROUTER_0_OUTL_INTR_0)
             {
                 irOffset = req->dst_host_irq - CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_ROUTER_0_OUTL_INTR_0;
-                CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+                Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
             }
         }
 
@@ -580,7 +581,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #else
                 irOffset = req->dst_host_irq - (CSLR_R5FSS0_CORE0_INTR_NAVSS0_INTR_ROUTER_0_OUTL_INTR_192 - 192);
 #endif
-                CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+                Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
             }
         }
 
@@ -598,7 +599,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #else
                 irOffset = req->dst_host_irq - (CSLR_R5FSS0_CORE1_INTR_NAVSS0_INTR_ROUTER_0_OUTL_INTR_224 - 224);
 #endif
-                CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+                Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
             }
         }
 
@@ -616,7 +617,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #else
                 irOffset = req->dst_host_irq - (CSLR_R5FSS0_CORE1_INTR_NAVSS0_INTR_ROUTER_0_OUTL_INTR_224 - 256);
 #endif
-                CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+                Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
             }
         }
 
@@ -634,7 +635,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #else
                 irOffset = req->dst_host_irq - (CSLR_R5FSS1_CORE1_INTR_NAVSS0_INTR_ROUTER_0_OUTL_INTR_288 - 288);
 #endif
-                CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+                Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
             }
         }
 
@@ -646,7 +647,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
 #endif
         {
             irOffset = req->dst_host_irq;
-            CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
         }
 
 #else   /* J721E */
@@ -663,7 +664,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
                 irOffset += 64U;
             }
 
-            CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
         }
 
         /* Program MCU IR */
@@ -671,7 +672,7 @@ int32_t Sciclient_rmIrqSet(const struct tisci_msg_rm_irq_set_req *req,
            (TISCI_DEV_MCU_R5FSS0_CORE1 == req->dst_id))
         {
             irOffset = req->dst_host_irq - CSL_MCU0_INTR_NAVSS0_R5_0_PEND_0;
-            CSL_intrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, req->vint, irOffset);
         }
 #endif
     }
@@ -814,7 +815,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
                 irOffset += 64U;
             }
 
-            CSL_intrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
         }
 
 #if defined (BUILD_C66X)
@@ -832,7 +833,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
 #if defined (BUILD_C66X_2)
             irOffset = (req->dst_host_irq - CSLR_C66_COREPAC1_C66_EVENT_IN_C66_1_INTROUTER0_OUTL_54) + 352;
 #endif
-            CSL_intrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
 
             /* Program C66x IR */
             c66xIrRegs.pIntdRegs       = (CSL_intr_router_intd_cfgRegs *) NULL;
@@ -846,7 +847,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
             c66xIrRegs.pIntrRouterRegs = (CSL_intr_router_cfgRegs *) 0x10000000;
             c66xIrOffset = (req->dst_host_irq - CSLR_C66_COREPAC1_C66_EVENT_IN_C66_1_INTROUTER0_OUTL_54) + 54;
 #endif
-            CSL_intrRouterCfgMux(&c66xIrRegs, 0U, c66xIrOffset);
+            Sciclient_cslIntrRouterCfgMux(&c66xIrRegs, 0U, c66xIrOffset);
         }
 #else
         //TODO: Hack till proper core support in TISCI
@@ -893,7 +894,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
         {
             irOffset = req->dst_host_irq - CSLR_MCU_R5FSS0_CORE0_INTR_MCU_NAVSS0_INTR_ROUTER_0_OUTL_INTR_0;
         }
-        CSL_intrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
+        Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
 #endif
 
 #else
@@ -910,7 +911,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
                 irOffset += 64U;
             }
 
-            CSL_intrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
         }
 
         /* Reset MCU IR */
@@ -918,7 +919,7 @@ int32_t Sciclient_rmIrqRelease(const struct tisci_msg_rm_irq_release_req *req,
            (TISCI_DEV_MCU_R5FSS0_CORE1 == req->dst_id))
         {
             irOffset = req->dst_host_irq - CSL_MCU0_INTR_NAVSS0_R5_0_PEND_0;
-            CSL_intrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
+            Sciclient_cslIntrRouterCfgMux(&rmObj->irRegs, 0U, irOffset);
         }
 #endif
     }
@@ -1181,7 +1182,7 @@ int32_t Sciclient_rmPsilPair(const struct tisci_msg_rm_psil_pair_req *req,
     }
 
     /* Pair source thread with destination thread */
-    cslRetVal = CSL_psilcfgCreateRoute(
+    cslRetVal = Sciclient_cslPsilCfgCreateRoute(
                     rmObj->psilCfgRegs, req->src_thread, req->dst_thread);
     if(TRUE != cslRetVal)
     {
@@ -1219,14 +1220,14 @@ int32_t Sciclient_rmPsilUnpair(const struct tisci_msg_rm_psil_unpair_req *req,
         rmObj = &gSciUdmaRmObjMcu;
     }
 
-    cslRetVal = CSL_psilcfgSetThreadRealtimeEnable(
+    cslRetVal = Sciclient_cslPsilCfgSetThreadRealtimeEnable(
                     rmObj->psilCfgRegs, req->src_thread, FALSE);
     if(TRUE != cslRetVal)
     {
         retVal = CSL_EFAIL;
     }
 
-    cslRetVal = CSL_psilcfgSetThreadRealtimeEnable(
+    cslRetVal = Sciclient_cslPsilCfgSetThreadRealtimeEnable(
                     rmObj->psilCfgRegs, req->dst_thread, FALSE);
     if(TRUE != cslRetVal)
     {
@@ -1262,7 +1263,7 @@ int32_t Sciclient_rmPsilRead(const struct tisci_msg_rm_psil_read_req *req,
         rmObj = &gSciUdmaRmObjMcu;
     }
 
-    cslRetVal = CSL_psilcfgRead(
+    cslRetVal = Sciclient_cslPsilCfgRead(
                     rmObj->psilCfgRegs,
                     req->thread,
                     req->taddr,
@@ -1288,7 +1289,7 @@ int32_t Sciclient_rmPsilWrite(const struct tisci_msg_rm_psil_write_req *req,
         rmObj = &gSciUdmaRmObjMcu;
     }
 
-    cslRetVal = CSL_psilcfgWrite(
+    cslRetVal = Sciclient_cslPsilCfgWrite(
                     rmObj->psilCfgRegs,
                     req->thread,
                     req->taddr,

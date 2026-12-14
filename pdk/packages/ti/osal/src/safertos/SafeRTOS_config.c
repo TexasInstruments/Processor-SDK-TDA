@@ -1,5 +1,5 @@
 /*
- *  Copyright (c) Texas Instruments Incorporated 2021-2022
+ *  Copyright (c) Texas Instruments Incorporated 2021-2026
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -163,10 +163,16 @@ const xPORT_INIT_PARAMETERS gSafertosPortInit =
 #else
         NULL,                               /* pvIdleTaskTLSObject */
 #endif
+#if !defined (BUILD_C66X)
+    "IDLE_TASK",                        /* pcIdleTaskName */
+#endif
     /* Timer feature initialisation parameters */
     configTIMER_TASK_PRIORITY,          /* uxTimerTaskPriority */
     configTIMER_TASK_STACK_SIZE,        /* uxTimerTaskStackSize */
     acTimerTaskStack,                   /* pcTimerTaskStackBuffer */
+#if !defined (BUILD_C66X)
+    "TIMER_TASK",                       /* pcTimerTaskName */
+#endif
     configTIMER_QUEUE_LENGTH,           /* uxTimerCommandQueueLength */
     configTIMER_CMD_QUEUE_BUFFER_SIZE,  /* uxTimerCommandQueueBufferSize */
     acTimerCommandQueueBuffer,          /* pcTimerCommandQueueBuffer */
@@ -195,10 +201,19 @@ void OS_init( void )
         xInitSchedResult = xTaskInitializeScheduler( &gSafertosPortInit );
     }
 
+    /* Set before creating the deferred interrupt task, TaskP_create checks it. */
+    gSaftRtosInitDone = UTRUE;
+
+#if defined (BUILD_MCU)
+    if(pdPASS == xInitSchedResult)
+    {
+        /* Create the deferred interrupt queue and task. */
+        xInitSchedResult = HwiP_deferredIntInit();
+    }
+#endif
+
     /* Assert that xInitSchedResult is successful */
     DebugP_assert(pdPASS == xInitSchedResult);
-
-    gSaftRtosInitDone = UTRUE;
 
     return;
 }

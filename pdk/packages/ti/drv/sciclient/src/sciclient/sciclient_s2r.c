@@ -234,7 +234,18 @@ void Sciclient_goRetention(uint32_t mode)
     Sciclient_debugPrintf("Suspending\n");
 
     SCICLIENT_SAVE_STACK_PTR(SCICLIENT_STUB_SRAM_STACK_POINTER);
+
+    /*
+     * Sciclient is an ASIL-D driver. Lpm_stubEnterRetention() is a
+     * non-safe API from the LPM driver and must not be called when
+     * Sciclient is built as part of a safety application. Wraps the
+     * call with an ENABLE_SCICLIENT_LPM_SUPPORT guard to exclude it
+     * during FFI builds. undefine ENABLE_SCICLIENT_LPM_SUPPORT gaurd
+     * from makefile to exclude calling Lpm_stubEnterRetention() API.
+     */
+#if defined (ENABLE_SCICLIENT_LPM_SUPPORT)
     Lpm_stubEnterRetention(mode);
+#endif
 
     /* We never reach this point as we enter into low power mode
      * and we reload the DM during resume.

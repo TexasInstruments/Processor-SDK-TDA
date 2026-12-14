@@ -419,18 +419,26 @@ vx_status ownAllocReferenceBufferGeneric(vx_reference ref)
                     mem_ptr->shared_ptr = tivxMemHost2SharedPtr(
                         mem_ptr->host_ptr, heap_region);
 
-                    tivxCheckStatus(&status, tivxMemBufferMap((void *)(uintptr_t)mem_ptr->host_ptr, (uint32_t)mem_size,
-                        (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
-
-                    if(ref->type == VX_TYPE_USER_DATA_OBJECT)
+                    if(mem_ptr->shared_ptr == (uint64_t)0)
                     {
-                        (void)memset((vx_uint8 *)(uintptr_t)mem_ptr->host_ptr, 0, mem_size);
-
-                        tivxCheckStatus(&status, tivxMemBufferUnmap((void *)(uintptr_t)mem_ptr->host_ptr, (uint32_t)mem_size,
-                            (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
+                        status = (vx_status)VX_ERROR_NO_MEMORY;
+                        VX_PRINT(VX_ZONE_ERROR, "could not translate host pointer to shared pointer\n");
                     }
+                    else
+                    {
+                        tivxCheckStatus(&status, tivxMemBufferMap((void *)(uintptr_t)mem_ptr->host_ptr, (uint32_t)mem_size,
+                            (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
 
-                    ref->is_allocated = (vx_bool)vx_true_e;
+                        if(ref->type == VX_TYPE_USER_DATA_OBJECT)
+                        {
+                            (void)memset((vx_uint8 *)(uintptr_t)mem_ptr->host_ptr, 0, mem_size);
+
+                            tivxCheckStatus(&status, tivxMemBufferUnmap((void *)(uintptr_t)mem_ptr->host_ptr, (uint32_t)mem_size,
+                                (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
+                        }
+
+                        ref->is_allocated = (vx_bool)vx_true_e;
+                    }
                 }
                 else
                 {
@@ -980,7 +988,7 @@ vx_bool ownIsValidType(vx_enum ref_type)
     }
     else
     {
-        VX_PRINT(VX_ZONE_ERROR, "Type 0x%08x is invalid!\n");
+        VX_PRINT(VX_ZONE_ERROR, "Type 0x%08x is invalid!\n", ref_type);
     }
     return ret; /* otherwise, not a valid type */
 }

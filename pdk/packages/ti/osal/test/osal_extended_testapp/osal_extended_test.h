@@ -148,6 +148,9 @@ int32_t OsalApp_freertosPortableTests(void);
 /* Top level function for timer tests */
 int32_t OsalApp_timerTests(void);
 
+/* Top level function for SafeRTOS R5F deferred interrupt tests */
+int32_t OsalApp_deferredIntTests(void);
+
 /* ========================================================================== */
 /*                       Static Function Definitions                          */
 /* ========================================================================== */

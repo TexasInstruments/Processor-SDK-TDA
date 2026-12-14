@@ -285,6 +285,7 @@ void HwiP_Params_init(HwiP_Params *params)
     params->priority = HWIP_USE_DEFAULT_PRIORITY;
     params->evtId    = EventP_ID_NONE;
     params->enableIntr = UTRUE;
+    params->isDeferred = BFALSE;
 
 #if defined(__GNUC__) && !defined(__ti__)
 #pragma GCC diagnostic push

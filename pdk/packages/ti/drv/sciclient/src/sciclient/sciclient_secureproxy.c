@@ -41,6 +41,7 @@
 /* ========================================================================== */
 
 #include <ti/drv/sciclient/src/sciclient/sciclient_priv.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_csl.h>
 #include <ti/csl/soc.h>
 #include <string.h> /*For memcpy*/
 #if defined(SOC_J721E) || defined(SOC_J7200) | defined(SOC_J721S2) || defined (SOC_J784S4) || defined (SOC_J742S2)
@@ -100,7 +101,7 @@ uint32_t Sciclient_threadStatusReg(uint32_t thread)
 uint32_t Sciclient_readThread32(uint32_t thread, uint8_t idx)
 {
     uint32_t ret;
-    ret = HW_RD_REG32(CSL_secProxyGetDataAddr(pSciclient_secProxyCfg,thread,0U) +
+    ret = HW_RD_REG32(Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg,thread,0U) +
         ((uintptr_t) (0x4U) * (uintptr_t) idx));
     return ret;
 }
@@ -160,7 +161,7 @@ void Sciclient_sendMessage(uint32_t        thread,
     const uint8_t *msg = pSecHeader;
     uint32_t numWords   = 0U;
     uint32_t test = 0U;
-    uintptr_t threadAddr = CSL_secProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U);
+    uintptr_t threadAddr = Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U);
 
     if(pSecHeader != NULL)
     {
@@ -202,7 +203,7 @@ void Sciclient_sendMessage(uint32_t        thread,
     if ((((uint32_t) secHeaderSizeWords*4U)+(SCICLIENT_HEADER_SIZE_IN_WORDS*4U)+payloadSize) <=
         (maxMsgSizeBytes - 4U))
     {
-        threadAddr = CSL_secProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U) +
+        threadAddr = Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U) +
         ((uintptr_t) maxMsgSizeBytes  - (uintptr_t) 4U) ;
         CSL_REG32_WR(threadAddr,0U);
     }
@@ -224,7 +225,7 @@ void Sciclient_flush(uint32_t thread, uint32_t maxMsgSizeBytes)
 void Sciclient_txFlush(uint32_t thread, uint32_t maxMsgSizeBytes)
 {
     uint8_t idx = 0U;
-    uintptr_t threadAddr = CSL_secProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U);
+    uintptr_t threadAddr = Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg, thread, 0U);
     for (idx = 0U; idx < (uint8_t)((maxMsgSizeBytes/4U)-1U); idx++)
     {
         CSL_REG32_WR(threadAddr, 0U);

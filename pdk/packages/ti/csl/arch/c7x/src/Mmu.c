@@ -37,6 +37,7 @@
 #include <stdbool.h>
 #include <stdarg.h>
 #include <stddef.h>
+#include <string.h>
 #include <c7x.h>
 
 #include <ti/osal/DebugP.h>
@@ -490,6 +491,10 @@ void Mmu_startup(void)
     Mmu_setTCR(tcr, BTRUE);
     Mmu_setTCR(tcr, BFALSE);
 
+    /* Memset to be performed by C7x DSP instead of elf loader for a clean 
+    state post every C7x DSP reset */
+    memset(Mmu_tableArray, 0, sizeof(Mmu_tableArray));
+    memset(Mmu_tableArray_NS, 0, sizeof(Mmu_tableArray_NS));
 
     /* Initialize table array */
     for (i = 0U; i < Mmu_tableArrayLen; i++) {

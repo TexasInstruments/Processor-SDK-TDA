@@ -42,7 +42,6 @@
         .ref FaultySP
         .ref FaultyLR
         .ref FaultyGPR
-        .sect ".KERNEL_FUNCTION"
 
 ;------------------------------------------------------------------------------
 ; Constant Definitions

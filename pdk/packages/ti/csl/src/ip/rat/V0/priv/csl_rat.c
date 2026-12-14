@@ -228,6 +228,7 @@ uint32_t CSL_ratGetRevision(const CSL_ratRegs *pRatRegs)
     return rev;
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6032)  REQ_TAG(PDK-6025)
  * Design: did_csl_core_rat_read
@@ -252,7 +253,9 @@ uint32_t CSL_ratGetMaxRegions(const CSL_ratRegs *pRatRegs)
     }
     return maxRegions;
 }
+#endif /* (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2)) */
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6032)  REQ_TAG(PDK-6025)
  * Design: did_csl_core_rat_read
@@ -271,6 +274,7 @@ bool CSL_ratIsRegionTranslationEnabled(const CSL_ratRegs *pRatRegs, uint32_t reg
     }
     return retVal;
 }
+#endif /* (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2)) */
 
 /**
  * Requirement: REQ_TAG(PDK-6032)  REQ_TAG(PDK-6025)
@@ -559,6 +563,7 @@ bool CSL_ratDisableRegionTranslation(CSL_ratRegs *pRatRegs, uint32_t regionIndex
     return retVal;
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6032)  REQ_TAG(PDK-6025)
  * Design: did_csl_core_rat_setup_ctrl
@@ -596,6 +601,7 @@ bool CSL_ratConfigRegionTranslation(CSL_ratRegs *pRatRegs, uint32_t regionIndex,
     }
     return retVal;
 }
+#endif /* (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2)) */ 
 
 /**
  * Requirement: REQ_TAG(PDK-6032)  REQ_TAG(PDK-6025)

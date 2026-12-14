@@ -38,11 +38,11 @@
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.CCC.A720_SS.CLUSTER_0.#EXTRA_PROPERTIES#/sws/variant" value="OCX_A720AE"/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DDR_0.#EXTRA_PROPERTIES#/ImageInfo/initial_image" value="{$(PSDK_OUT)/tispl.bin,0x00080000,,image,} {$(PSDK_OUT)/u-boot.img,0x01000000,,image,} {$(PSDK_OUT)/Image,0x02000000,,image,} {$(PSDK_OUT)/k3-tda54-vdk.dtb,0x08000000,,image,} {$(PSDK_OUT)/k3-tda54-vdk-vision-apps.dtbo,0x09000000,,image,} "/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_input_file_path" value=""/>
-  <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_input_file_path[0]" value="../../vpconfigs/psdk-rtos/images/img_0000.raw"/>
+  <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_input_file_path[0]" value="../../vpconfigs/psdk-rtos/images/img_0003.raw"/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_input_file_path[1]" value=""/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_input_file_path[2]" value=""/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_image_output_data_type" value="RAW_12"/>
-  <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_luminance_input_file_path" value=""/>
+  <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_luminance_input_file_path" value="../../vpconfigs/psdk-rtos/images/img_0003.raw"/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_luminance_input_file_path[0]" value="../../vpconfigs/psdk-rtos/images/img_0000.raw"/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_luminance_input_file_path[1]" value=""/>
   <paramOverrides key="TDA5_System.TDA5_SoC.Main_Domain.DWC_IPs.CSI2RX_SS_0.SNPS_SS.CSI2_Camera.#SCML_PROPERTIES#default_luminance_input_file_path[2]" value=""/>

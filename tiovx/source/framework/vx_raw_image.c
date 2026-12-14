@@ -398,9 +398,20 @@ static vx_status ownAllocRawImageBuffer(vx_reference ref)
                                     obj_desc->mem_ptr[exp_idx].
                                     host_ptr,
                                     (vx_enum)obj_desc->mem_ptr[exp_idx].mem_heap_region);
-                            tivxCheckStatus(&status, tivxMemBufferMap((void *)(uintptr_t)obj_desc->mem_ptr[exp_idx].host_ptr, (uint32_t)obj_desc->mem_size[exp_idx],
-                                (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
-                            ref->is_allocated = (vx_bool)vx_true_e;
+
+                            if(obj_desc->mem_ptr[exp_idx].shared_ptr == (uint64_t)0)
+                            {
+                                /* could not translate host pointer to shared pointer */
+                                VX_PRINT(VX_ZONE_ERROR, "could not translate host pointer to shared pointer\n");
+                                status = (vx_status)VX_ERROR_NO_MEMORY;
+                                break;
+                            }
+                            else
+                            {
+                                tivxCheckStatus(&status, tivxMemBufferMap((void *)(uintptr_t)obj_desc->mem_ptr[exp_idx].host_ptr, (uint32_t)obj_desc->mem_size[exp_idx],
+                                    (vx_enum)VX_MEMORY_TYPE_HOST, (vx_enum)VX_READ_AND_WRITE));
+                                ref->is_allocated = (vx_bool)vx_true_e;
+                            }
                         }
                     }
                 }

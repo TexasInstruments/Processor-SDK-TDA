@@ -21,8 +21,7 @@ ifeq ($(BUILD_MCU_BOARD_DEPENDENCIES),yes)
       else ifeq ($(RTOS_SDK), mcu_sdk)
         IDIRS       += $(MCU_SDK_PATH)/source/drivers
         IDIRS       += $(MCU_SDK_PATH)/source/drivers/Dss/v0
-        IDIRS       += $(MCU_SDK_PATH)/source/drivers/Dss/v0/soc
-        IDIRS       += $(MCU_SDK_PATH)/source/drivers/Dss/v0/soc/$(SOC)
+        IDIRS       += $(MCU_SDK_PATH)/ti_sdk_config/$(SOC)/default/drivers_cfg/dss
         IDIRS       += $(MCU_SDK_PATH)/source/drivers/Dss/v0/include
         IDIRS       += $(MCU_SDK_PATH)/source/drivers/Dss/v0/hw_include/V4
         IDIRS       += $(MCU_SDK_PATH)/source/compatibility/dpl/include

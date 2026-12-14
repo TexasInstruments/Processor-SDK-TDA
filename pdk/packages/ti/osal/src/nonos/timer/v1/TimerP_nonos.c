@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2019, Texas Instruments Incorporated
+ * Copyright (c) 2015-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -121,7 +121,9 @@ volatile uint32_t gSafertosPmuLastTickCycleCount = 0U;
 /* external variables */
 extern uint32_t  gOsalTimerAllocCnt, gOsalTimerPeak;
 
+#if defined(FREERTOS)
 extern uint64_t uiPortGetRunTimeCounterValue64(void);
+#endif
 
 /* Local functions  */
 static uintptr_t TimerP_getTimerBaseAddr(uint32_t timer_id);

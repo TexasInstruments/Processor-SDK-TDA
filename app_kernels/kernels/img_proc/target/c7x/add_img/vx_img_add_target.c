@@ -1033,6 +1033,53 @@ void tivxAddTargetKernelImgAdd(void)
                     NULL);
         /** \endcode */
     }
+
+    #if (C7X_COUNT > 1U)
+    #if defined(SOC_J721S2)
+    if ((self_cpu == TIVX_CPU_ID_DSP1))
+    #else
+    if ((self_cpu == TIVX_CPU_ID_DSP_C7_2))
+    #endif /* #if defined(SOC_J721S2) */
+    {
+        /**
+         * - Find target name based on currently running CPU
+         *
+         * \code
+         */
+        #if defined(SOC_J721S2)
+        strncpy(target_name, TIVX_TARGET_DSP1,
+                TIVX_TARGET_MAX_NAME);
+        #else
+        strncpy(target_name, TIVX_TARGET_DSP_C7_2,
+                TIVX_TARGET_MAX_NAME);
+        #endif /* #if defined(SOC_J721S2) */
+        /** \endcode */
+
+        /**
+         * - Register target kernel to TIOVX framework
+         *
+         * "TIVX_C7X_KERNEL_IMG_ADD_NAME" is the name of the target kernel.
+         * See also \ref app_c7x_kernel.h
+         *
+         * This MUST match the name specified when registering the same kernel
+         * on the HOST side.
+         *
+         * The registered target kernel handle is stored in a global variable.
+         * This is used during app_c7x_target_kernel_img_add_unregister()
+         *
+         * \code
+         */
+        vx_img_add_target_kernel = tivxAddTargetKernelByName(
+                    (char*)TIVX_C7X_KERNEL_IMG_ADD_NAME,
+                    target_name,
+                    tivxKernelImgAddProcess,
+                    tivxKernelImgAddCreate,
+                    tivxKernelImgAddDelete,
+                    NULL,
+                    NULL);
+        /** \endcode */
+    }
+    #endif /* #if (C7X_COUNT > 1U) */
 }
 
 /**

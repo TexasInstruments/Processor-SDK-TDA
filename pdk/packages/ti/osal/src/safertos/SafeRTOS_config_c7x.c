@@ -1,5 +1,5 @@
 /*
- *  Copyright ( C ) 2022 Texas Instruments Incorporated
+ *  Copyright ( C ) 2022-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -36,8 +36,9 @@
 /* SafeRTOS includes */
 #include "SafeRTOS_API.h"
 #include "SafeRTOSConfig.h"
-
 #include "SafeRTOS_priv.h"
+#include "rtsPort.h"
+#include "task.h"
 
 #include "Mmu.h"
 
@@ -54,6 +55,51 @@ void Osal_initMmuDefault(void);
 /* Hook function handlers targeting the TI PDK libraries. */
 
 extern Osal_ISRHooks gOsalISRHooks;
+
+/* Run Time Statistics */
+
+/*-----------------------------------------------------------------------------
+ * External variables
+ *---------------------------------------------------------------------------*/
+
+/* Tick timer handle. */
+//extern TimerP_Handle pxTickTimerHandle;
+
+/*-----------------------------------------------------------------------------
+ * File-scope constants
+ *---------------------------------------------------------------------------*/
+
+/* Macros used for run-time statistics. This is the interface with a
+ * counter/timer, usually the tick timer, that has an accessible counter
+ * that increments or decrements by a reasonable number of counts per tick
+ * interrupt. */
+
+/* This macro is used by the Real-Time Statistics functions to read a 32-bit
+ * self-incrementing up-counter.
+ * On this demo, the Real-Time Statistics functions uses the tick counter. */
+#define rtsRTS_COUNTER_VALUE        ( TimerP_getCount( pxTickTimerHandle ) - \
+                                      TimerP_getReloadCount( pxTickTimerHandle ) )
+
+/* The tick counter is an ascending count that triggers an interrupt
+ * when it overflows, whereupon the reload count is copied into the counter.
+ * So the counter itself doesn't reset to zero, rather it free-run counts
+ * from the reload count to the max 32-bit value.
+ * rtsRTS_COUNTER_MAX is thus 0xFFFFFFFF - the reload count. */
+#define rtsRTS_TIMER_MAX_PERIOD     ( ( portUInt32Type ) 0xffffffffu )
+
+#define rtsRTS_COUNTER_MAX          ( rtsRTS_TIMER_MAX_PERIOD - \
+                                      TimerP_getReloadCount( pxTickTimerHandle ) )
+
+/*-----------------------------------------------------------------------------
+ * File-scope variables
+ *---------------------------------------------------------------------------*/
+
+/* Remember last tick count. */
+static portUInt32Type ulRtsTickLast = 0U;
+
+static portTaskHandleType xIdleTaskHandle = NULL;
+
+static portBaseType xIdleTaskFirstExecution = pdTRUE;
 
 /*-----------------------------------------------------------------------------
  * Public function definitions.
@@ -175,6 +221,59 @@ void vApplicationInterruptHandlerHook( portUInt32Type ulInterruptVectorNum )
     }
 }
 
+/*-------------------------------------------------------------------------*/
+
+__attribute__((weak)) \
+void vApplicationTickHook ( void )
+{
+#if defined (configINCLUDE_RUNTIMESTATS) && ( configINCLUDE_RUNTIMESTATS == 1 )
+    vUpdateRTSFromTick();
+#endif
+}
+
+/*-------------------------------------------------------------------------*/
+
+__attribute__((weak)) \
+void vApplicationTaskCreateHook( const xTCB *pxNewTaskHandle )
+{
+#if defined (configINCLUDE_RUNTIMESTATS) && ( configINCLUDE_RUNTIMESTATS == 1 )
+    vInitialiseTaskRunTimeStatistics( ( xRTS * ) pxNewTaskHandle->pvObject );
+#endif
+}
+
+/*---------------------------------------------------------------------------*/
+
+__attribute__((weak)) \
+void vApplicationTaskSwitchHook( const xTCB *pxTCBOfTaskSwitchedOut,
+                                 const xTCB *pxTCBOfTaskSwitchedIn )
+{
+#if defined (configINCLUDE_RUNTIMESTATS) && ( configINCLUDE_RUNTIMESTATS == 1 )
+    /* Update the statistics for the task switching out. */
+    if( NULL != pxTCBOfTaskSwitchedOut )
+    {
+    vUpdateRunTimeStatistics( ( xRTS * ) pxTCBOfTaskSwitchedOut->pvObject );
+    }
+    /* Not used for RTS. */
+    ( void ) pxTCBOfTaskSwitchedIn;
+#endif
+}
+/*---------------------------------------------------------------------------*/
+
+__attribute__((weak)) \
+void vApplicationIdleHook( void )
+{
+    /* Idle Task Handle is neccessary for Run Time Stats implementation. If this hook is being re-defined 
+     * ensure to have the handle populated and xGetIdleTaskHandle defined */
+    if( pdFALSE != xIdleTaskFirstExecution )
+    {
+        xIdleTaskFirstExecution = pdFALSE;
+
+        xIdleTaskHandle = xTaskGetCurrentTaskHandle();
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
 /*-----------------------------------------------------------------------------
  * End of Override functions for TI PDK library startup code.
  *---------------------------------------------------------------------------*/
@@ -265,3 +364,66 @@ static void vPortInitTimerCLECCfg( uint32_t timerId, uint32_t timerIntNum )
 }
 
 /*-------------------------------------------------------------------------*/
+
+/*-----------------------------------------------------------------------------
+ * RTS Routines
+ *---------------------------------------------------------------------------*/
+
+/* This port uses the same timer for run time statistics as is used to generate
+ * the tick interrupt, therefore no other timer setup is required. */
+void vRtsInitialise( void )
+{
+    ulRtsTickLast = 0U;
+}
+/*---------------------------------------------------------------------------*/
+
+void vRtsGetElapsedCPUTime( volatile portUInt32Type *pulTaskSwitchedInTime, portUInt32Type *pulElapsedTime )
+{
+    TimerP_Handle pxTickTimerHandle = TimerP_getTickTimerHandle();
+    portUInt32Type ulCountNow = ( portUInt32Type ) rtsRTS_COUNTER_VALUE;
+    portUInt32Type ulCountLast = ( portUInt32Type )( *pulTaskSwitchedInTime );
+    portUInt32Type ulTickNow = ( portUInt32Type ) xTickCount;
+    portUInt32Type ulTimeValue;
+
+    /* In case of the scheduler being suspended, take account of missed ticks. */
+    ulTickNow += (portUInt32Type) uxMissedTicks;
+
+    if( ( ulTickNow == ulRtsTickLast ) && ( ulCountNow < ulCountLast ) )
+    {
+        /* The counter has wrapped around, but we haven't serviced the tick yet. */
+        ++ulTickNow;
+    }
+    else if( ( ulTickNow + 1U ) == ulRtsTickLast )
+    {
+        /* The counter wrapped last time this macro was called without the tick
+         * being serviced, and it still has not been serviced. */
+        ++ulTickNow;
+    }
+    else
+    {
+        /* This block is only here for MISRA compliance. */
+    }
+
+    /* First, consider any elapsed ticks. */
+    ulTimeValue = ( ulTickNow - ulRtsTickLast ) * ( rtsRTS_COUNTER_MAX + 1U );
+
+    /* Then find the change in the counter. */
+    ulTimeValue += ulCountNow;
+    ulTimeValue -= ulCountLast;
+
+    /* Store the tick count for the next execution. */
+    ulRtsTickLast = ulTickNow;
+
+    /* Set new time value. */
+    *pulElapsedTime = ulTimeValue;
+    *pulTaskSwitchedInTime = ulCountNow;
+}
+/*---------------------------------------------------------------------------*/
+
+__attribute__((weak)) \
+portTaskHandleType xGetIdleTaskHandle( void )
+{
+    return xIdleTaskHandle;
+}
+
+/*---------------------------------------------------------------------------*/

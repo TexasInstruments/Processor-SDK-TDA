@@ -66,6 +66,10 @@
 #include <vx_internal.h>
 #include <pthread.h>
 
+#if defined(PC)
+extern int pthread_attr_setstack(pthread_attr_t *attr, void *stackaddr, size_t stacksize);
+#endif /* defined(PC) */
+
 #if defined(_POSIX_C_SOURCE) && (_POSIX_C_SOURCE >= 199309L)
 #include <time.h>   /* for nanosleep */
 

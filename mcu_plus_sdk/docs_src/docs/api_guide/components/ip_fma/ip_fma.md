@@ -29,8 +29,15 @@ guide.
   Configuration Registers
 * \subpage IP_FMA_DRU_TR_OVERFLOW_PAGE - DRU – UTC Active TR event overflow detection check
 * \subpage IP_FMA_DRU_BASIC_TESTS_WITH_CRC_CHECK - DRU – Basic Tests with CRC Check
+* \subpage IP_FMA_DSS_LOOKUP_TABLE_PAGE - DSS – Software Refresh of Look-Up Table Memories Every Frame
 * \subpage IP_FMA_CSIRX_PAGE - CSI RX – Periodic Software Readback of Static
   Configuration Registers
+* \subpage IP_FMA_RL_PAGE - Rate Limit – Periodic Software Readback of Static
+  Configuration Registers
+* \subpage IP_FMA_SA3UL_STATIC_REGS_READBACK_PAGE - SA3UL – Periodic Software Readback of Static
+  Configuration Registers
+* \subpage IP_FMA_SA3UL_REGS_READBACK_PAGE - SA3UL Software Read-back of Written
+  Configuration
 * \subpage IP_FMA_CLK_PAGE - CLK – Periodic Software Read-back of Static
   Configuration Registers
 * \subpage SDL_DCC_RB_WRITTEN_CONFIG_PAGE - CLK - Software Readback of Written Configuration
@@ -39,3 +46,6 @@ guide.
   Test
 * \subpage IP_FMA_DSS_RB_WRITTEN_CONFIG_PAGE - DSS - Software Readback of Written Configuration
 * \subpage IP_FMA_DDR_RB_WRITTEN_CONFIG_PAGE - DDR - Software Readback of Written Configuration
+* \subpage IP_FMA_DSS_UNDERFLOW_LEADING_TO_SYNCLOST_PAGE - DSS – Hardware Underflow leading to SYNCLOST
+* \subpage IP_FMA_DDR_PAGE - DDR Periodic Register Readback with parallel
+  inline-ECC SEC/DED injection

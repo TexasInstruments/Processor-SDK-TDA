@@ -237,6 +237,10 @@ static int32_t OsalApp_hwiNullTest(void)
             result = osal_FAILURE;
         }
     }
+#if !(defined (SAFERTOS) && defined (BUILD_MCU))
+    /* On SafeRTOS R5F, HwiP_createDirect() dereferences params in an assert,
+     * so NULL params hits the assert, which is not recoverable.
+     */
     if(osal_OK == result)
     {
         if(NULL_PTR != HwiP_createDirect(CSL_INVALID_VEC_ID, NULL_PTR, NULL_PTR))
@@ -244,6 +248,7 @@ static int32_t OsalApp_hwiNullTest(void)
             result = osal_FAILURE;
         }
     }
+#endif
 
     if(osal_OK == result)
     {

@@ -75,6 +75,7 @@ static inline int32_t TimerWaitForWrite(uint32_t reg, uintptr_t baseAddr);
 /*                          Function Definitions                              */
 /* ========================================================================== */
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -124,7 +125,9 @@ int32_t TIMERDisable(uintptr_t baseAddr)
     }
     return(retVal);
 }
+#endif
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -173,6 +176,7 @@ int32_t TIMERModeConfigure(uintptr_t baseAddr, uint32_t timerMode)
     }
     return (retVal);
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -293,6 +297,7 @@ int32_t TIMERPreScalerClkDisable(uintptr_t baseAddr)
     return (retVal);
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -315,6 +320,7 @@ int32_t TIMERCounterSet(uintptr_t baseAddr, uint32_t counter)
     }
     return (retVal);
 }
+#endif
 
 /* This is kept for backwards compatibility
  * is replaced by new TIMERCounterGet2 API */
@@ -327,6 +333,7 @@ uint32_t TIMERCounterGet(uintptr_t baseAddr)
     return (HW_RD_REG32((uintptr_t)(baseAddr + TIMER_TCRR)));
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6052)
  * Design: did_csl_dmtimer
@@ -371,6 +378,7 @@ int32_t TIMERReloadSet(uintptr_t baseAddr, uint32_t reload)
     }
     return (retVal);
 }
+#endif
 
 /* This is kept for backwards compatibility
  * is replaced by new TIMERReloadGet2 API */
@@ -383,6 +391,7 @@ uint32_t TIMERReloadGet(uintptr_t baseAddr)
     return (HW_RD_REG32((uintptr_t)(baseAddr + TIMER_TLDR)));
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6052)
  * Design: did_csl_dmtimer
@@ -391,9 +400,9 @@ uint32_t TIMERReloadGet(uintptr_t baseAddr)
 int32_t TIMERReloadGet2(uintptr_t baseAddr, uint32_t *pReloadVal)
 {
     int32_t     retVal = CSL_EBADARGS;
-
+    
     if (((uintptr_t)(0U) != baseAddr) ||
-        (NULL_PTR        != pReloadVal))
+    (NULL_PTR        != pReloadVal))
     {
         retVal = TimerWaitForWrite(TIMER_WRITE_POST_TLDR, baseAddr);
         if (CSL_PASS == retVal)
@@ -403,8 +412,7 @@ int32_t TIMERReloadGet2(uintptr_t baseAddr, uint32_t *pReloadVal)
     }
     return (retVal);
 }
-
-
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -474,6 +482,7 @@ int32_t TIMERGPOConfigure(uintptr_t baseAddr, uint32_t gpoCfg)
     return (retVal);
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -496,6 +505,7 @@ int32_t TIMERCompareSet(uintptr_t baseAddr, uint32_t compareVal)
     }
     return (retVal);
 }
+#endif
 
 /* This is kept for backwards compatibility
  * is replaced by new TIMERCompareGet2 API */
@@ -579,7 +589,7 @@ int32_t TIMERIntRawStatusGet2(uintptr_t baseAddr, uint32_t *pIntrRawStatus)
     return (retVal);
 }
 
-
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /* This is kept for backwards compatibility
  * is replaced by new TIMERIntStatusGet2 API */
 
@@ -588,6 +598,7 @@ uint32_t TIMERIntStatusGet(uintptr_t baseAddr)
     /* Return the status of IRQSTATUS register */
     return (HW_RD_REG32((uintptr_t)(baseAddr + TIMER_IRQSTATUS)));
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6052)
@@ -610,7 +621,7 @@ int32_t TIMERIntStatusGet2(uintptr_t baseAddr, uint32_t *pIntStat)
     return (retVal);
 }
 
-
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -654,6 +665,7 @@ int32_t TIMERIntEnable(uintptr_t baseAddr, uint32_t intFlags)
     }
     return(retVal);
 }
+
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -675,6 +687,7 @@ int32_t TIMERIntDisable(uintptr_t baseAddr, uint32_t intFlags)
     }
     return (retVal);
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -822,6 +835,7 @@ int32_t TIMERResetConfigureGet(uintptr_t baseAddr, uint32_t *pRstOption)
     return(retVal);
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -856,6 +870,7 @@ int32_t TIMERReset(uintptr_t baseAddr)
     }
     return (retVal);
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -932,6 +947,7 @@ int32_t TIMERContextRestore(uintptr_t baseAddr, const TIMERCONTEXT *pContextPtr)
     return (retVal);
 }
 
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -955,6 +971,7 @@ int32_t TIMERPostedModeConfig(uintptr_t baseAddr, uint32_t postMode)
     }
     return (retVal);
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -979,7 +996,7 @@ int32_t TIMERPostedModeConfigGet(uintptr_t baseAddr, uint32_t *pPostMode)
     return (retVal);
 }
 
-
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /**
  * Requirement: REQ_TAG(PDK-6041)
  * Design: did_csl_dmtimer
@@ -1003,7 +1020,7 @@ int32_t TIMERReadModeConfig(uintptr_t baseAddr, uint32_t readMode)
     }
     return (retVal);
 }
-
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6041)
@@ -1027,7 +1044,7 @@ int32_t TIMERReadModeConfigGet(uintptr_t baseAddr, uint32_t *pReadMode)
     return (retVal);
 }
 
-
+#if (!defined(SOC_J721E)) && (!defined(SOC_J7200)) && (!defined(SOC_J721S2)) && (!defined(SOC_J784S4)) && (!defined(SOC_J742S2))
 /* This is kept for backwards compatibility
  * is replaced by new TIMERWritePostedStatusGet2 API */
 
@@ -1036,6 +1053,7 @@ uint32_t TIMERWritePostedStatusGet(uintptr_t baseAddr)
     /* Return the status of TWPS register */
     return (HW_RD_REG32((uintptr_t)(baseAddr + TIMER_TWPS)));
 }
+#endif
 
 /**
  * Requirement: REQ_TAG(PDK-6052)

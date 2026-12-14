@@ -1,4 +1,4 @@
-/* Copyright (C) 2017-2020 Texas Instruments Incorporated
+/* Copyright (C) 2017-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -81,7 +81,7 @@ extern "C"
 /*************************************************************
  * Common MACROs
  ************************************************************/
- #define UNUSED_PARAM(x) ((void)sizeof(x))  /* UNUSED parameter */
+ #define UNUSED_PARAM(x) ((void)(sizeof(x)))  /* UNUSED parameter */
 /*! Max macro */
 #define CSL_MAX(x,y) ((x) > (y) ? (x) : (y))
 /*! Min macro */

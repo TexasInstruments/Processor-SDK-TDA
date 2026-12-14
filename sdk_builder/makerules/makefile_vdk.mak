@@ -12,9 +12,16 @@ VISION_APPS_PC_PATH?=$(VISION_APPS_PATH)/out/PC/x86_64/LINUX
 ROOTFS?=$(PSDK_PATH)/tisdk-adas-image-tda54-vdk.tar.xz
 WIC_IMAGE?=$(PSDK_PATH)/filesystem/rootfs-img.wic.xz
 WIC_FILE=$(BUILT_IMAGES)/rootfs-img.wic
+ROOTFS_EXTRA_SIZE?=8G
 MOUNT_POINT?=${BUILT_IMAGES}/mnt
 LOOP_DEV=$(shell losetup -f)
+
+# Derive PROFILE (debug|release|all). "all" builds both; package release.
+ifeq ($(PROFILE),debug)
+BUILD_PROFILE?=debug
+else
 BUILD_PROFILE?=release
+endif
 # end of ifeq ($(BUILD_LINUX_MPU),yes)
 else ifeq ($(BUILD_QNX_MPU),yes)
 BUILT_IMAGES?=$(PSDK_PATH)/out_qnx
@@ -74,6 +81,15 @@ ifeq ($(BUILD_LINUX_MPU),yes)
 		echo "Decompressing $(WIC_IMAGE) — this may take several minutes..."; \
 		xz --decompress --keep --stdout --verbose $(WIC_IMAGE) > $(WIC_FILE); \
 		echo "Decompression complete."; \
+		echo "Growing WIC by $(ROOTFS_EXTRA_SIZE) and resizing rootfs (partition 2) - one time only..."; \
+		truncate -s +$(ROOTFS_EXTRA_SIZE) $(WIC_FILE) && \
+		echo ", +" | sudo sfdisk --no-reread -N 2 $(WIC_FILE) && \
+		LDEV=$$(sudo losetup --show -P -f $(WIC_FILE)) && \
+		sudo mount $${LDEV}p2 $(MOUNT_POINT) && \
+		sudo python3 -c "import fcntl,os,struct,sys; m=sys.argv[1]; n=int(sys.argv[2])//os.statvfs(m).f_bsize; fcntl.ioctl(os.open(m,os.O_RDONLY),0x40086610,struct.pack('Q',n))" $(MOUNT_POINT) $$(sudo blockdev --getsize64 $${LDEV}p2) && \
+		sudo sync && sudo umount $(MOUNT_POINT) && \
+		sudo losetup -d $$LDEV && \
+		echo "Rootfs resize complete."; \
 	else \
 		echo "WIC already present: $(WIC_FILE) — skipping decompression."; \
 	fi

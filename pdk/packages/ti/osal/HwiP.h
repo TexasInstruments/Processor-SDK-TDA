@@ -159,6 +159,9 @@ typedef struct HwiP_Params_s {
 #ifdef QNX_OS
     uint32_t   autoEnable; /*!< Automatically enable the interrupt after calling ISR routine */
 #endif
+    bool       isDeferred; /*!< When set to BTRUE, the callback is executed in the
+                                deferred interrupt task instead of the IRQ context.
+                                Supported only on SafeRTOS R5F. Default is BFALSE. */
 } HwiP_Params;
 
 /*!

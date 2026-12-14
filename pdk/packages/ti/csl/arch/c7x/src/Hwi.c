@@ -47,6 +47,9 @@
 #include <Hwi.h>
 #include <csl_types.h>
 
+#include "Cache.h"
+#include "Mmu.h"
+
 /* Object__sizingError */
 typedef char Hwi_Object__sizingError[(sizeof(Hwi_Object) > sizeof(HwiC7x_Struct)) ? -1 : 1];
 
@@ -86,6 +89,19 @@ void Hwi_secureStart(void)
 
     /* start with a clean slate */
     __set_indexed(__EFCLR, 0, 0xFFFFFFFFFFFFFFFFUL);
+
+    
+    Mmu_tlbInvAll(0);
+
+    /* Wait for L1DWBINV and L2WBINV to drain completely before RETE.
+    * Mmu_tlbInvAll() triggers both operations asynchronously and returns
+    * immediately via ret.b1||TLB_INV.  On warm boot, L2 may hold 64 KB+ of
+    * dirty page-table data; without this barrier, L2WBINV can still be
+    * running when RETE fires and the first TLB miss walks a RAM page-table
+    * that has not been written back yet — causing a Level-1 PFX cascade.
+    * Cache_wait() calls _mfence() twice (silicon errata) which stalls the
+    * CPU until all pending cache operations are complete. */
+    Cache_wait();
 
     Hwi_switchToNS();
 #endif

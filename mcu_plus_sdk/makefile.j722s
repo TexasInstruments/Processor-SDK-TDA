@@ -288,9 +288,13 @@ help:
 	@echo  $(MAKE) -s -C examples/ip_fma/csirx_static_regs_readback/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/dru_active_tr_event_overflow_detection/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/dru_basic_tests_with_crc_check/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/dss_lookup_table/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/dcc_readback_of_written_config/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/dss_readback_of_written_config/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/ddr_readback_of_written_config/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/sa3ul_static_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/sa3ul_dynamic_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/rl_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/safety_checkers/examples/csirx_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/safety_checkers/examples/pm_checkers_app/j722s-evm/mcu-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/safety_checkers/examples/pm_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -311,6 +315,7 @@ help:
 	@echo  $(MAKE) -s -C source/pdm_utils/examples/dm_power_analysis_app/j722s-evm/c75ss1-0_freertos/ti-c7000 [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/clk_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/ip_fma/dru_unsupported_tr_detection/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/ddr_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C test/drivers/boot/sbl_non_booted_core_test/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C test/drivers/csirx/csirx_ut/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C source/networking/enet/core/examples/enet_loopback/enet_cpsw_loopback/loopback_mac_end/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang [all clean syscfg-gui syscfg]
@@ -323,6 +328,7 @@ help:
 	@echo  $(MAKE) -s -C examples/drivers/ipc/ipc_rpmsg_echo/j722s-evm/system_freertos_nortos [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/empty/j722s-evm/system_freertos [all clean syscfg-gui syscfg]
 	@echo  $(MAKE) -s -C examples/empty/j722s-evm/system_nortos [all clean syscfg-gui syscfg]
+	@echo  $(MAKE) -s -C examples/ip_fma/dss_syncloss/j722s-evm/system_freertos [all clean syscfg-gui syscfg]
 	@echo  .
 
 # Various Component Targets
@@ -897,8 +903,12 @@ BUILD_COMBO_EXAMPLE_ALL += ip_fma_dru_j722s-evm_c75ss1-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += ip_fma_csirx_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += dru_tr_of_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += dss_readback_of_written_config_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += SafetyCheckersApp_pm_j722s-evm_mcu-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += SafetyCheckersApp_pm_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang
@@ -919,6 +929,7 @@ BUILD_COMBO_EXAMPLE_ALL += dm_power_analysis_app_j722s-evm_c75ss0-0_freertos_ti-
 BUILD_COMBO_EXAMPLE_ALL += dm_power_analysis_app_j722s-evm_c75ss1-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_ALL += clk_ip_fma_app_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang
+BUILD_COMBO_EXAMPLE_ALL += ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += csirx_ut_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang
 BUILD_COMBO_EXAMPLE_ALL += enet_cpsw_loopback_mac_end_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang
@@ -929,6 +940,7 @@ BUILD_COMBO_EXAMPLE_ALL += ipc_notify_echo_j722s-evm_system_freertos_nortos
 BUILD_COMBO_EXAMPLE_ALL += ipc_rpmsg_echo_j722s-evm_system_freertos_nortos
 BUILD_COMBO_EXAMPLE_ALL += empty_j722s-evm_system_freertos
 BUILD_COMBO_EXAMPLE_ALL += empty_j722s-evm_system_nortos
+BUILD_COMBO_EXAMPLE_ALL += ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos
 
 BUILD_COMBO_EXAMPLE_PRIVATE_ALL =
 # Various Private Example Targets
@@ -1551,6 +1563,9 @@ examples-private: dm_app
  dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/ip_fma/dru_basic_tests_with_crc_check/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
+ ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang:
+	$(MAKE) -C examples/ip_fma/dss_lookup_table/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile all
+
  dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/ip_fma/dcc_readback_of_written_config/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
@@ -1559,6 +1574,15 @@ examples-private: dm_app
 
  ddr_readback_of_written_config_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/ip_fma/ddr_readback_of_written_config/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile all
+
+ sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang:
+	$(MAKE) -C examples/ip_fma/sa3ul_static_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile all
+
+ sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang:
+	$(MAKE) -C examples/ip_fma/sa3ul_dynamic_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile all
+
+ ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang:
+	$(MAKE) -C examples/ip_fma/rl_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
  SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang:
 	$(MAKE) -C source/safety_checkers/examples/csirx_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile all
@@ -1620,6 +1644,9 @@ examples-private: dm_app
  dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C examples/ip_fma/dru_unsupported_tr_detection/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
+ ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang:
+	$(MAKE) -C examples/ip_fma/ddr_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile all
+
  sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang:
 	$(MAKE) -C test/drivers/boot/sbl_non_booted_core_test/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile all
 
@@ -1646,6 +1673,9 @@ examples-private: dm_app
 
  empty_j722s-evm_system_nortos:
 	$(MAKE) -C examples/empty/j722s-evm/system_nortos -f makefile all
+
+ ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos:
+	$(MAKE) -C examples/ip_fma/dss_syncloss/j722s-evm/system_freertos -f makefile all
 
 
 BUILD_COMBO_EXAMPLE_CLEAN_ALL =
@@ -1815,8 +1845,12 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_dru_j722s-evm_c75ss1-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_csirx_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dru_tr_of_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dss_readback_of_written_config_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += SafetyCheckersApp_pm_j722s-evm_mcu-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += SafetyCheckersApp_pm_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean
@@ -1837,6 +1871,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += dm_power_analysis_app_j722s-evm_c75ss0-0_freert
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dm_power_analysis_app_j722s-evm_c75ss1-0_freertos_ti-c7000_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += clk_ip_fma_app_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += csirx_ut_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += enet_cpsw_loopback_mac_end_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean
@@ -1847,6 +1882,7 @@ BUILD_COMBO_EXAMPLE_CLEAN_ALL += ipc_notify_echo_j722s-evm_system_freertos_norto
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += ipc_rpmsg_echo_j722s-evm_system_freertos_nortos_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += empty_j722s-evm_system_freertos_clean
 BUILD_COMBO_EXAMPLE_CLEAN_ALL += empty_j722s-evm_system_nortos_clean
+BUILD_COMBO_EXAMPLE_CLEAN_ALL += ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos_clean
 
 BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL =
 # Various Private Example Targets
@@ -2463,6 +2499,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/ip_fma/dru_basic_tests_with_crc_check/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
+ ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean:
+	$(MAKE) -C examples/ip_fma/dss_lookup_table/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile clean
+
  dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/ip_fma/dcc_readback_of_written_config/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
@@ -2471,6 +2510,15 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  ddr_readback_of_written_config_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/ip_fma/ddr_readback_of_written_config/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile clean
+
+ sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean:
+	$(MAKE) -C examples/ip_fma/sa3ul_static_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile clean
+
+ sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean:
+	$(MAKE) -C examples/ip_fma/sa3ul_dynamic_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile clean
+
+ ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_clean:
+	$(MAKE) -C examples/ip_fma/rl_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
  SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_clean:
 	$(MAKE) -C source/safety_checkers/examples/csirx_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile clean
@@ -2532,6 +2580,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
  dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C examples/ip_fma/dru_unsupported_tr_detection/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
+ ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean:
+	$(MAKE) -C examples/ip_fma/ddr_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile clean
+
  sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_clean:
 	$(MAKE) -C test/drivers/boot/sbl_non_booted_core_test/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile clean
 
@@ -2558,6 +2609,9 @@ examples-private-clean: $(BUILD_COMBO_EXAMPLE_PRIVATE_CLEAN_ALL)
 
  empty_j722s-evm_system_nortos_clean:
 	$(MAKE) -C examples/empty/j722s-evm/system_nortos -f makefile clean
+
+ ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos_clean:
+	$(MAKE) -C examples/ip_fma/dss_syncloss/j722s-evm/system_freertos -f makefile clean
 
 
 BUILD_COMBO_EXAMPLE_SCRUB_ALL =
@@ -2727,8 +2781,12 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_dru_j722s-evm_c75ss1-0_freertos_ti-c7000
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_csirx_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dru_tr_of_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dss_readback_of_written_config_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += SafetyCheckersApp_pm_j722s-evm_mcu-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += SafetyCheckersApp_pm_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub
@@ -2749,6 +2807,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += dm_power_analysis_app_j722s-evm_c75ss0-0_freert
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dm_power_analysis_app_j722s-evm_c75ss1-0_freertos_ti-c7000_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += clk_ip_fma_app_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += csirx_ut_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += enet_cpsw_loopback_mac_end_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub
@@ -2759,6 +2818,7 @@ BUILD_COMBO_EXAMPLE_SCRUB_ALL += ipc_notify_echo_j722s-evm_system_freertos_norto
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += ipc_rpmsg_echo_j722s-evm_system_freertos_nortos_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += empty_j722s-evm_system_freertos_scrub
 BUILD_COMBO_EXAMPLE_SCRUB_ALL += empty_j722s-evm_system_nortos_scrub
+BUILD_COMBO_EXAMPLE_SCRUB_ALL += ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos_scrub
 
 BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL =
 # Various Private Example Targets
@@ -3375,6 +3435,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  dru_basic_tests_with_crc_check_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/ip_fma/dru_basic_tests_with_crc_check/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
+ ip_fma_dss_lookup_table_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/ip_fma/dss_lookup_table/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile scrub
+
  dcc_readback_of_written_config_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/ip_fma/dcc_readback_of_written_config/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
@@ -3383,6 +3446,15 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  ddr_readback_of_written_config_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/ip_fma/ddr_readback_of_written_config/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
+
+ sa3ul_static_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/ip_fma/sa3ul_static_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
+
+ sa3ul_dynamic_regs_readback_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/ip_fma/sa3ul_dynamic_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
+
+ ip_fma_rl_j722s-evm_mcu-r5fss0-0_nortos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/ip_fma/rl_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
  SafetyCheckersApp_csirx_j722s-evm_main-r5fss0-0_freertos_ti-arm-clang_scrub:
 	$(MAKE) -C source/safety_checkers/examples/csirx_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang -f makefile scrub
@@ -3444,6 +3516,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
  dru_tr_legal_j722s-evm_main-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C examples/ip_fma/dru_unsupported_tr_detection/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
+ ip_fma_ddr_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub:
+	$(MAKE) -C examples/ip_fma/ddr_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
+
  sbl_non_booted_core_test_j722s-evm_wkup-r5fss0-0_nortos_ti-arm-clang_scrub:
 	$(MAKE) -C test/drivers/boot/sbl_non_booted_core_test/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang -f makefile scrub
 
@@ -3470,6 +3545,9 @@ examples-scrub-private: $(BUILD_COMBO_EXAMPLE_PRIVATE_SCRUB_ALL)
 
  empty_j722s-evm_system_nortos_scrub:
 	$(MAKE) -C examples/empty/j722s-evm/system_nortos -f makefile scrub
+
+ ip_fma_dss_underflow_leading_to_synclost_j722s-evm_system_freertos_scrub:
+	$(MAKE) -C examples/ip_fma/dss_syncloss/j722s-evm/system_freertos -f makefile scrub
 
 
 sbl: libs

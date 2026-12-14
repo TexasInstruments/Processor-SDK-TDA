@@ -73,6 +73,7 @@ SRCS_COMMON += sciclient_keywriter.c
 SRCS_COMMON += sciclient_lpm.c
 SRCS_COMMON += sciclient_pmic.c
 SRCS_COMMON += csl_sec_proxy.c
+SRCS_COMMON += sciclient_csl.c
 endif
 
 ifeq ($(SOC),$(filter $(SOC), j7200 j784s4 j742s2 j721s2))
@@ -89,15 +90,19 @@ endif
 
 #Use CSL implementation to bypass DMSC
 # ifeq ($(SOC),$(filter $(SOC), j721e j7200 j721s2 j784s4 j742s2))
-# SRCS_COMMON = sciclient_rm_csl.c sciclient_dummy.c
+# SRCS_COMMON = sciclient_rm_csl.c sciclient_dummy.c sciclient_csl.c
 # endif
 
 #Bypass DMSC for host emulation and Loki build
 ifeq ($(BOARD),$(filter $(BOARD), j721e_hostemu j721e_loki j721s2_hostemu j784s4_hostemu j742s2_hostemu))
- SRCS_COMMON = sciclient_rm_csl.c sciclient_dummy.c
+ SRCS_COMMON = sciclient_rm_csl.c sciclient_dummy.c sciclient_csl.c
 endif
 
 CFLAGS_LOCAL_COMMON = $(PDK_CFLAGS) $(SCICLIENT_CFLAGS)
+
+ifeq ($(SOC),$(filter $(SOC), j7200 j784s4 j742s2 j721s2))
+CFLAGS_LOCAL_COMMON += -DENABLE_SCICLIENT_LPM_SUPPORT
+endif
 
 ifeq ($(BUILD_HS),yes)
 CFLAGS_LOCAL_COMMON += -DBUILD_HS

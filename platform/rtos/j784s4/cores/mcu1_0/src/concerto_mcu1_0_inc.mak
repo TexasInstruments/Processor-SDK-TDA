@@ -48,7 +48,7 @@ include $($(_MODULE)_SDIR)/../../../concerto_r5f_inc.mak
 STATIC_LIBS += app_rtos_common_mcu1_0
 
 ifeq ($(RTOS), $(filter $(RTOS), FREERTOS SAFERTOS))
-  STATIC_LIBS += ipc_common
+  STATIC_LIBS += ipc_common_mcu1_0
   STATIC_LIBS += rtos_mem_mcu1_0
 endif
 

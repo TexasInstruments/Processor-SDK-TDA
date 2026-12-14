@@ -578,7 +578,7 @@ int32_t appMemAddrTranslate(app_mem_rat_prm_t *prm);
 int32_t appMemSetRatRegs(CSL_ratRegs *pRatRegs);
 #endif
 
-#if defined(LINUX)
+#if defined(LINUX) || defined(QNX)
 /**
  * \brief Check if rpmsg char has been initialized
  *

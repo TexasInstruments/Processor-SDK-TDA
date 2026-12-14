@@ -302,7 +302,7 @@ static vx_status ownTensorCheckSizes(const volatile uint32_t *dimensions, const 
             (view_end[i] > dimensions[i]))
         {
             status = (vx_status)VX_ERROR_INVALID_PARAMETERS;
-            VX_PRINT(VX_ZONE_ERROR, "Invalid view parameter(s) in dimension: %d\n", i);
+            VX_PRINT(VX_ZONE_ERROR, "Invalid view parameter(s) in dimension: %u\n", (uint32_t)i);
             break;
         }
     }
@@ -706,7 +706,7 @@ VX_API_ENTRY vx_status VX_API_CALL vxCopyTensorPatch(vx_tensor tensor,
             if ((user_stride[i] < (view_end[i-1U] - view_start[i-1U])))
             {
                 status = (vx_status)VX_ERROR_INVALID_PARAMETERS;
-                VX_PRINT(VX_ZONE_ERROR, "Invalid view parameter(s) in dimension: %d\n", i);
+                VX_PRINT(VX_ZONE_ERROR, "Invalid view parameter(s) in dimension: %u\n", (uint32_t)i);
                 break;
             }
         }

@@ -146,9 +146,17 @@ vx_status tivxTaskCreate(tivx_task *task, const tivx_task_create_params_t *param
 /* LDRA_JUSTIFY_END */
             {
                 {
-                    if(task->stack_size>0u)
+                    if(NULL != task->stack_ptr)
+                    {
+                        status = pthread_attr_setstack(&thread_attr, task->stack_ptr, task->stack_size);
+                    }
+                    else if(task->stack_size>0u)
                     {
                         status = pthread_attr_setstacksize(&thread_attr, task->stack_size);
+                    }
+                    else
+                    {
+                        /* OS default stack ptr/size used */
                     }
                 }
 
@@ -167,7 +175,7 @@ vx_status tivxTaskCreate(tivx_task *task, const tivx_task_create_params_t *param
 <justification end> */
                 else
                 {
-                    VX_PRINT(VX_ZONE_ERROR, "Task creation failed.  Invalid stack_size provided\n");
+                    VX_PRINT(VX_ZONE_ERROR, "Task creation failed.  Invalid stack_ptr/stack_size provided\n");
                 }
 /* LDRA_JUSTIFY_END */
                 (void)pthread_attr_destroy(&thread_attr);

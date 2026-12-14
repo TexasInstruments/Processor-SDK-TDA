@@ -333,7 +333,6 @@ int main()
 			DebugP_log("Starting linux and RTOS/Baremetal applications\r\n");
 			UART_flushTxFifo(gUartHandle[CONFIG_UART_SBL]);
 
-            status = App_runCpus();
 		}
     }
 
@@ -346,6 +345,8 @@ int main()
     {
         Board_driversClose();
         Drivers_close();
+        /* Boot all cores after driver cleanup to avoid race conditions with the applications re configuring the same peripherals */
+        App_runCpus();
 
         /* Call DPL deinit to close the tick timer and disable interrupts before jumping to Stage2*/
         Dpl_deinit();

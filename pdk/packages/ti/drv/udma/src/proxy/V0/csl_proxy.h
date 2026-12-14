@@ -405,7 +405,7 @@ extern uintptr_t CSL_proxyGetDataAddr( const CSL_ProxyCfg *pProxyCfg, uint32_t t
  *
  *  \return None
  */
-extern void CSL_proxyAccessTarget( CSL_ProxyCfg *pProxyCfg, uint32_t targetNum, uint32_t threadNum, uint8_t *pData, uint32_t numBytes, CSL_ProxyMemAccessCbFxnPtr fpMemAccess );
+extern void CSL_proxyAccessTarget( CSL_ProxyCfg *pProxyCfg, uint32_t targetNum, uint32_t threadNum, uint8_t *pData, uint32_t numBytes, CSL_ProxyMemAccessCbFxnPtr fpMemAccessPtr );
 
 /**
  *  \brief Set the queue access mode

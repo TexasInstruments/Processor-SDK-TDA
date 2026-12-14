@@ -22,7 +22,7 @@ ifeq ($(SOC),$(filter $(SOC), j721e j721s2))
     PACKAGE_SRCS_COMMON += c7x/src/clec/csl_clec.h c7x/src/clec/cslr_clec.h c7x/src/clec/V0
     SRCDIR += ./c7x/src/clec/V0/priv
     INCDIR += ./c7x/src/clec/V0
-    SRCS_COMMON += csl_clec.c
+    SRCS_COMMON += csl_clec.c csl_clec_asil.c
   endif
 endif
 
@@ -31,6 +31,6 @@ ifeq ($(SOC),$(filter $(SOC), j784s4 j742s2))
     PACKAGE_SRCS_COMMON += c7x/src/clec/csl_clec.h c7x/src/clec/cslr_clec.h c7x/src/clec/V1
     SRCDIR += ./c7x/src/clec/V1/priv
     INCDIR += ./c7x/src/clec/V1
-    SRCS_COMMON += csl_clec.c
+    SRCS_COMMON += csl_clec.c csl_clec_asil.c
   endif
 endif

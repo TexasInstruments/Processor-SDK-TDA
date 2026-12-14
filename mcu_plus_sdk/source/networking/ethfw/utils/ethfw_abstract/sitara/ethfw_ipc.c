@@ -371,7 +371,8 @@ void EthFwIpc_ctrlEndPtCb(void *arg,
         {
             gEthFwIpcObj.endPtTable[endPtTableIdx].remoteEndPt = remoteEndPt;
             gEthFwIpcObj.endPtTable[endPtTableIdx].remoteProcId = remoteCoreId;
-            strncpy(gEthFwIpcObj.endPtTable[endPtTableIdx].name, remoteServiceName, ETHFW_IPC_RPMSG_ENDPOINT_NAME_SIZE);
+            strncpy(gEthFwIpcObj.endPtTable[endPtTableIdx].name, remoteServiceName, ETHFW_IPC_RPMSG_ENDPOINT_NAME_SIZE-1);
+            gEthFwIpcObj.endPtTable[endPtTableIdx].name[ETHFW_IPC_RPMSG_ENDPOINT_NAME_SIZE-1] = '\0';
             gEthFwIpcObj.endPtTable[endPtTableIdx].isAnnounced = true;
             break;
         }

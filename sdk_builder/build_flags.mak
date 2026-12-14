@@ -112,8 +112,7 @@ else ifeq ($(SOC),j722s)
 else ifeq ($(SOC),tda54)
     TARGET_SOC=TDA54
     SOC_DEF+=SOC_TDA54
-    # Temporary: Using VPAC3 c models for TDA54, should be VPAC4 once the models are up
-    VPAC_VERSION=VPAC3
+    VPAC_VERSION=VPAC4
     C7X_TARGET=C7604
     C7X_VERSION=C7604
     MPU_CPU=A720

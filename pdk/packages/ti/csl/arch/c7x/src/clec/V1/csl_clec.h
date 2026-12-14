@@ -165,7 +165,7 @@ typedef struct
  *
  *  \return \ref CSL_ErrType_t
  */
-int32_t CSL_clecConfigEvent(CSL_CLEC_EVTRegs *pRegs,
+int32_t CSL_clecConfigEvent(const CSL_CLEC_EVTRegs *pRegs,
                             uint32_t evtNum,
                             const CSL_ClecEventConfig *evtCfg);
 
@@ -179,7 +179,7 @@ int32_t CSL_clecConfigEvent(CSL_CLEC_EVTRegs *pRegs,
  *
  *  \return \ref CSL_ErrType_t
  */
-int32_t CSL_clecSendEvent(CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
+int32_t CSL_clecSendEvent(const CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
 
 /**
  *  \brief   This API clear any level interrupt set for the event.
@@ -189,7 +189,7 @@ int32_t CSL_clecSendEvent(CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
  *
  *  \return \ref CSL_ErrType_t
  */
-int32_t CSL_clecClearEvent(CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
+int32_t CSL_clecClearEvent(const CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
 
 
 /**
@@ -201,7 +201,7 @@ int32_t CSL_clecClearEvent(CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum);
  *
  *  \return \ref CSL_ErrType_t
  */
-int32_t CSL_clecConfigEventLevel(CSL_CLEC_EVTRegs *pRegs,
+int32_t CSL_clecConfigEventLevel(const CSL_CLEC_EVTRegs *pRegs,
                             uint32_t evtNum,
                             uint32_t is_level);
 
@@ -215,7 +215,7 @@ int32_t CSL_clecConfigEventLevel(CSL_CLEC_EVTRegs *pRegs,
  * 
  *  \return \ref CSL_ErrType_t
  */
-int32_t CSL_clecGetSecureClaimStatus(CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum, uint32_t *secureClaim);
+int32_t CSL_clecGetSecureClaimStatus(const CSL_CLEC_EVTRegs *pRegs, uint32_t evtNum, uint32_t *secureClaim);
 
 #if defined (BUILD_C7X)
 /**

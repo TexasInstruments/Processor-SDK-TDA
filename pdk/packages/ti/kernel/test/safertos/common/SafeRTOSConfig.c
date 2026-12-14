@@ -1,5 +1,5 @@
 /*
- *  Copyright ( C ) 2022 Texas Instruments Incorporated
+ *  Copyright ( C ) 2022-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -154,14 +154,20 @@ portBaseType xInitializeScheduler( void )
     safertosapiUNPRIVILEGED_TASK,           /* The idle hook will not be executed in privileged mode. */
 #endif
         NULL,                               /* pvIdleTaskTLSObject */
-
+#if !defined (BUILD_C66X)
+        "IDLE_TASK",                        /* pcIdleTaskName */
+#endif
         /* Timer feature initialisation parameters */
         configTIMER_TASK_PRIORITY,          /* uxTimerTaskPriority */
         configTIMER_TASK_STACK_SIZE,        /* uxTimerTaskStackSize */
         acTimerTaskStack,                   /* pcTimerTaskStackBuffer */
+#if !defined (BUILD_C66X)
+        "TIMER_TASK",                       /* pcTimerTaskName */
+#endif
         configTIMER_CMD_QUEUE_LEN,          /* uxTimerCommandQueueLength */
         configTIMER_CMD_QUEUE_BUFFER_SIZE,  /* uxTimerCommandQueueBufferSize */
         acTimerCommandQueueBuffer,          /* pcTimerCommandQueueBuffer */
+
 #if defined (BUILD_MCU)
         pdTRUE                              /* xEnableCache */
 #endif

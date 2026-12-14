@@ -42,6 +42,7 @@
 
 #include <stdint.h>
 #include <ti/drv/sciclient/src/sciclient/sciclient_priv.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_csl.h>
 #include <ti/csl/soc.h>
 #include <ti/drv/sciclient/sciclient.h>
 #include <string.h> /*For memcpy*/
@@ -377,10 +378,10 @@ int32_t Sciclient_init(const Sciclient_ConfigPrms_t *pCfgPrms)
                 {
                     OsalRegisterIntrParams_t    intrPrms;
                     rxThread = gSciclientMap[contextId].respThreadId;
-                    CSL_secProxyGetDataAddr(pSciclient_secProxyCfg, rxThread, 0U);
+                    Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg, rxThread, 0U);
                     /* Get the Max Message Size */
                     gSciclient_maxMsgSizeBytes =
-                            CSL_secProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
+                            Sciclient_cslSecProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
                             CSL_SEC_PROXY_RSVD_MSG_BYTES;
                     Sciclient_flush(rxThread, gSciclient_maxMsgSizeBytes);
                     Osal_RegisterInterrupt_initParams(&intrPrms);
@@ -417,7 +418,7 @@ int32_t Sciclient_init(const Sciclient_ConfigPrms_t *pCfgPrms)
                         evtCfg.rtMap = 0x3C;
                         evtCfg.extEvtNum = 0x0;
                         evtCfg.c7xEvtNum = SCICLIENT_C7X_NON_SECURE_INTERRUPT_NUM;
-                        CSL_clecConfigEvent(regs, evtNum, &evtCfg);
+                        Sciclient_cslClecConfigEvent(regs, evtNum, &evtCfg);
                         intrPrms.corepacConfig.priority = 1U;
                     }
                     #endif
@@ -446,10 +447,10 @@ int32_t Sciclient_init(const Sciclient_ConfigPrms_t *pCfgPrms)
                 {
                     OsalRegisterIntrParams_t    intrPrms;
                     rxThread = gSciclientMap[contextId].respThreadId;
-                    CSL_secProxyGetDataAddr(pSciclient_secProxyCfg, rxThread, 0U);
+                    Sciclient_cslSecProxyGetDataAddr(pSciclient_secProxyCfg, rxThread, 0U);
                     /* Get the Max Message Size */
                     gSciclient_maxMsgSizeBytes =
-                            CSL_secProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
+                            Sciclient_cslSecProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
                             CSL_SEC_PROXY_RSVD_MSG_BYTES;
                     Sciclient_flush(rxThread, gSciclient_maxMsgSizeBytes);
                     Osal_RegisterInterrupt_initParams(&intrPrms);
@@ -486,7 +487,7 @@ int32_t Sciclient_init(const Sciclient_ConfigPrms_t *pCfgPrms)
                         evtCfg.rtMap = 0x3C;
                         evtCfg.extEvtNum = 0x0;
                         evtCfg.c7xEvtNum = SCICLIENT_C7X_SECURE_INTERRUPT_NUM;
-                        CSL_clecConfigEvent(regs, evtNum, &evtCfg);
+                        Sciclient_cslClecConfigEvent(regs, evtNum, &evtCfg);
                         intrPrms.corepacConfig.priority = 1U;
                     }
                     #endif
@@ -668,7 +669,7 @@ int32_t Sciclient_serviceGetThreadIds (const Sciclient_ReqPrm_t *pReqPrm,
         gSciclient_secHeader.rsvd = (uint16_t)0;
         /* Get the Max Message Size */
         gSciclient_maxMsgSizeBytes =
-                CSL_secProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
+                Sciclient_cslSecProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
                 CSL_SEC_PROXY_RSVD_MSG_BYTES;
     }
     else
@@ -874,7 +875,7 @@ int32_t Sciclient_serviceSecureProxy(const Sciclient_ReqPrm_t *pReqPrm,
                               gSciclient_maxMsgSizeBytes);
 
         timeToWait = pReqPrm->timeout;
-        pLocalRespHdr = (struct tisci_header *)(CSL_secProxyGetDataAddr(
+        pLocalRespHdr = (struct tisci_header *)(Sciclient_cslSecProxyGetDataAddr(
             pSciclient_secProxyCfg, rxThread, 0U)
             + ((uintptr_t) gSecHeaderSizeWords * (uintptr_t) 4U));
         /* Verify thread status before reading/writing */
@@ -1013,17 +1014,17 @@ int32_t Sciclient_serviceSecureProxy(const Sciclient_ReqPrm_t *pReqPrm,
             if (SCICLIENT_NON_SECURE_CONTEXT == gSciclientMap[contextId].context)
             {
                 #if defined (SOC_J721S2) || defined (SOC_J784S4) || defined (SOC_J742S2)
-                CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_189 + 992U, &evtCfg);
+                Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_189 + 992U, &evtCfg);
                 #else
-                CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_189 + 992U, &evtCfg);
+                Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_189 + 992U, &evtCfg);
                 #endif
             }
             else
             {
                 #if defined (SOC_J721S2) || defined (SOC_J784S4) || defined (SOC_J742S2)
-                CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_191 + 992U, &evtCfg);
+                Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_191 + 992U, &evtCfg);
                 #else
-                CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_191 + 992U, &evtCfg);
+                Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_191 + 992U, &evtCfg);
                 #endif
             }
         }
@@ -1089,7 +1090,7 @@ int32_t Sciclient_deinit(void)
             }
         }
 #if defined(_TMS320C6X)
-        CSL_ratDisableRegionTranslation(pC66xRatRegs, gSciclientHandle.c66xRatRegion);
+        Sciclient_cslRatDisableRegionTranslation(pC66xRatRegs, gSciclientHandle.c66xRatRegion);
 #endif
     }
     return status;
@@ -1148,7 +1149,7 @@ static void Sciclient_ISR(uintptr_t arg)
             gSecHeaderSizeWords = 0;
         }
         volatile Sciclient_RomFirmwareLoadHdr_t *pLocalRespHdr =
-                (struct tisci_header *)(CSL_secProxyGetDataAddr(
+                (struct tisci_header *)(Sciclient_cslSecProxyGetDataAddr(
                                                 pSciclient_secProxyCfg,rxThread,0U)
                                         + ((uintptr_t) gSecHeaderSizeWords * (uintptr_t) 4U));
         uint8_t seqId = pLocalRespHdr->seq;
@@ -1176,17 +1177,17 @@ static void Sciclient_ISR(uintptr_t arg)
                 if (SCICLIENT_NON_SECURE_CONTEXT == gSciclientMap[contextId].context)
                 {
                     #if defined (SOC_J721S2) || defined (SOC_J784S4) || defined (SOC_J742S2)
-                    CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_189 + 992U, &evtCfg);
+                    Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_189 + 992U, &evtCfg);
                     #else
-                    CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_189 + 992U, &evtCfg);
+                    Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_189 + 992U, &evtCfg);
                     #endif
                 }
                 else
                 {
                     #if defined (SOC_J721S2) || defined (SOC_J784S4) || defined (SOC_J742S2)
-                    CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_191 + 992U, &evtCfg);
+                    Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_0_OUTL_INTR_191 + 992U, &evtCfg);
                     #else
-                    CSL_clecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_191 + 992U, &evtCfg);
+                    Sciclient_cslClecConfigEvent(regs, CSLR_COMPUTE_CLUSTER0_CLEC_SOC_EVENTS_IN_NAVSS0_INTR_ROUTER_0_OUTL_INTR_191 + 992U, &evtCfg);
                     #endif
                 }
             }
@@ -1257,10 +1258,10 @@ static int32_t Sciclient_C66xRatMap(uint32_t ratRegion)
     TranslationCfg.translatedAddress = CSL_C66SS1_INTROUTER0_INTR_ROUTER_CFG_BASE;
 #endif
 
-    if (ratRegion < CSL_ratGetMaxRegions(pC66xRatRegs)) {
-        if (CSL_ratIsRegionTranslationEnabled(pC66xRatRegs, ratRegion) == (bool)false) {
-            CSL_ratEnableRegionTranslation(pC66xRatRegs, ratRegion);
-            CSL_ratConfigRegionTranslation(pC66xRatRegs, ratRegion, &TranslationCfg);
+    if (ratRegion < Sciclient_cslRatGetMaxRegions(pC66xRatRegs)) {
+        if (Sciclient_cslRatIsRegionTranslationEnabled(pC66xRatRegs, ratRegion) == (bool)false) {
+            Sciclient_cslRatEnableRegionTranslation(pC66xRatRegs, ratRegion);
+            Sciclient_cslRatConfigRegionTranslation(pC66xRatRegs, ratRegion, &TranslationCfg);
         }
         else
         {

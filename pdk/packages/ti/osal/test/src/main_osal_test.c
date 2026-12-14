@@ -63,6 +63,7 @@
 /* include for both safertos and freertos. */
 #include <ti/osal/TaskP.h>
 #include <ti/osal/EventP.h>
+#include <ti/osal/LoadP.h>
 #endif
 
 #if defined (FREERTOS)
@@ -75,7 +76,6 @@
 #include "SafeRTOS.h"
 #if defined (BUILD_MCU)
 #include <ti/osal/SafeRTOS_MPU.h>
-#include <ti/osal/LoadP.h>
 #include "mpuARM.h"
 #endif
 #endif
@@ -637,6 +637,10 @@ bool  OSAL_core_hwi_test()
     bool test_pass = BTRUE;
 
     HwiP_Params_init(&hwiParams);
+#if defined (SAFERTOS) && defined (BUILD_MCU)
+    /* Execute the callback in the deferred interrupt task */
+    hwiParams.isDeferred = BTRUE;
+#endif
 
     OSAL_log("Creating Hwi myIsr \n");
     handle = HwiP_create(INT_NUM_IRQ, myIsrIRQ, &hwiParams);
@@ -1942,7 +1946,7 @@ bool OSAL_mutex_test()
 
 #endif /* #if !defined(BARE_METAL) && !defined (SAFERTOS) */
 
-#if defined(FREERTOS) || (defined (SAFERTOS) && defined (BUILD_MCU))
+#if defined(FREERTOS) || (defined (SAFERTOS))
 /*
  *  ======== Load test function ========
  */
@@ -2129,7 +2133,7 @@ bool OSAL_load_test()
     return status;
 }
 
-#endif /* #if defined(FREERTOS) || (defined (SAFERTOS) && defined (BUILD_MCU)) */
+#endif /* #if defined(FREERTOS) || (defined (SAFERTOS) ) */
 
 
 #if defined(USE_BIOS)
@@ -2757,7 +2761,7 @@ void osal_test(void *arg0, void *arg1)
     }
 #endif /* #if !defined(BARE_METAL) && !defined (SAFERTOS) */
 
-#if defined(FREERTOS) || (defined (SAFERTOS) && defined (BUILD_MCU) && defined (configINCLUDE_RUNTIMESTATS) && (configINCLUDE_RUNTIMESTATS == 1))
+#if defined(FREERTOS) || (defined (SAFERTOS) && defined (configINCLUDE_RUNTIMESTATS) && (configINCLUDE_RUNTIMESTATS == 1))
     OSAL_log(" \n OSAL Load Test Starting...\n Takes about 10 seconds ...\n\n"); 
     if(BTRUE == OSAL_load_test())
     {

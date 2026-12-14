@@ -44,6 +44,7 @@
 #include <stdint.h>
 #include <ti/csl/arch/csl_arch.h>
 #include <ti/drv/sciclient/sciclient.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_csl.h>
 #include <ti/drv/sciclient/src/sciclient/sciclient_priv.h>
 
 
@@ -57,7 +58,7 @@ uint32_t Sciclient_getR5CoreId(void)
     uint32_t retVal = SCICLIENT_CORE_INVALID;
     CSL_ArmR5CPUInfo info;
 
-    CSL_armR5GetCpuID(&info);
+    Sciclient_cslArmR5GetCpuID(&info);
     retVal = ((uint32_t)((info.grpId << 0x01U) | (info.cpuID & 0x01U)));
 
     return (retVal);

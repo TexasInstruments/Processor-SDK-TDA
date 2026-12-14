@@ -427,6 +427,11 @@ HwiP_Handle OsalArch_HwiPCreateDirect(uint32_t interruptNum, HwiP_DirectFxn hwiF
 
 }
 
+uint32_t OsalArch_getHwiIntNum(HwiP_Handle handle)
+{
+    return (((HwiP_nonOs *)handle)->hwi.intNum);
+}
+
 HwiP_Status OsalArch_HwiPDelete(HwiP_Handle handle)
 {
     HwiP_nonOs *hwi_hnd = (HwiP_nonOs*) handle;

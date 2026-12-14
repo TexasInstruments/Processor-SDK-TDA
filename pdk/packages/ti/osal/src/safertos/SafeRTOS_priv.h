@@ -108,6 +108,15 @@ portBaseType _system_pre_init( void );
 void _system_post_cinit( void );
 portTaskHandleType xGetIdleTaskHandle( void );
 TimerP_Handle TimerP_getTickTimerHandle( void );
+#if defined (BUILD_MCU)
+portBaseType HwiP_deferredIntInit( void );
+void HwiP_deferredIntRegister( uint32_t interruptNum, HwiP_Handle handle, bool enableIntr );
+void HwiP_deferredIntSetEnabled( uint32_t interruptNum, bool enable );
+bool HwiP_deferredIntIsRegistered( uint32_t interruptNum );
+bool HwiP_deferredIntIsOutstanding( uint32_t interruptNum );
+void HwiP_deferredIntEnable( uint32_t interruptNum );
+void HwiP_deferredIntQueue( uint32_t interruptNum );
+#endif
 
 #ifdef __cplusplus
 }

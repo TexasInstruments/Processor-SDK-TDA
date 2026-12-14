@@ -41,6 +41,7 @@
 /* ========================================================================== */
 
 #include <ti/drv/sciclient/src/sciclient/sciclient_priv.h>
+#include <ti/drv/sciclient/src/sciclient/sciclient_csl.h>
 #include <ti/csl/soc.h>
 #include <string.h>
 
@@ -115,9 +116,9 @@ int32_t Sciclient_loadFirmware(const uint32_t *pSciclient_firmware)
 #endif
 
     /* Update pLocalRespHdr and maxMsgSizeBytes vars, which are dependent on pointer selected above */
-    pLocalRespHdr = (Sciclient_RomFirmwareLoadHdr_t *)CSL_secProxyGetDataAddr
+    pLocalRespHdr = (Sciclient_RomFirmwareLoadHdr_t *)Sciclient_cslSecProxyGetDataAddr
                                         (pSciclient_secProxyCfg, rxThread, 0U);
-    gSciclient_maxMsgSizeBytes = CSL_secProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
+    gSciclient_maxMsgSizeBytes = Sciclient_cslSecProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
                                 CSL_SEC_PROXY_RSVD_MSG_BYTES;
 
     /* Construct header */
@@ -215,14 +216,14 @@ int32_t Sciclient_bootNotification(void)
 #endif
 
     /* Update pLocalRespHdr and maxMsgSizeBytes vars, which are dependent on pointer selected above */
-    pLocalRespHdr = (Sciclient_RomFirmwareLoadHdr_t *)CSL_secProxyGetDataAddr
+    pLocalRespHdr = (Sciclient_RomFirmwareLoadHdr_t *)Sciclient_cslSecProxyGetDataAddr
                                         (pSciclient_secProxyCfg, rxThread, 0U);
-    gSciclient_maxMsgSizeBytes = CSL_secProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
+    gSciclient_maxMsgSizeBytes = Sciclient_cslSecProxyGetMaxMsgSize(pSciclient_secProxyCfg) -
                                 CSL_SEC_PROXY_RSVD_MSG_BYTES;
 
     /* CHECKING FOR TISCI_MSG_BOOT_NOTIFICATION from DMSC*/
         pLocalRespHdr =
-        (Sciclient_RomFirmwareLoadHdr_t *)(CSL_secProxyGetDataAddr(
+        (Sciclient_RomFirmwareLoadHdr_t *)(Sciclient_cslSecProxyGetDataAddr(
                                             pSciclient_secProxyCfg, rxThread, 0U)
                                             + ((uintptr_t) secHeaderSizeWords * (uintptr_t) 4U));
         if (status == CSL_PASS)

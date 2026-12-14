@@ -324,11 +324,13 @@ endif
 #	$(CGT_PATH)/lib/mklib --pattern=$(RTSLIB_NAME) --parallel=$(NUM_PROCS) --compiler_bin_dir=$(CGT_PATH)/bin
 #endif
 
+$(BINDIR)/syscfg_c.rov.xs:
+	$(MKDIR) -p $(BINDIR)
+	$(CP) -n $(pdk_PATH)/ti/kernel/freertos/rov/syscfg_c.rov.xs $(BINDIR)
+
 $(EXE_NAME) : $(OBJ_PATHS_ASM) $(OBJ_PATHS_S) $(OBJ_PATHS) $(OBJ_PATHS_CPP) $(LIB_PATHS) $(LNKCMD_FILE) $(BUILD_LIB_ONCE)
 ifeq ($(BUILD_OS_TYPE), freertos)
-ifeq ($(wildcard $(BINDIR)/syscfg_c.rov.xs),)
-	$(CP) -n $(pdk_PATH)/ti/kernel/freertos/rov/syscfg_c.rov.xs $(BINDIR)
-endif
+$(EXE_NAME): $(BINDIR)/syscfg_c.rov.xs
 endif
 
 	$(ECHO) \# Linking into $(EXE_NAME)...

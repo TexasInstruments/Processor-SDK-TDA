@@ -275,6 +275,9 @@ HwiP_Handle OsalArch_HwiPCreate(uint32_t interruptNum, HwiP_Fxn hwiFxn,
  */
 HwiP_Handle OsalArch_HwiPCreateDirect(uint32_t interruptNum, HwiP_DirectFxn hwiFxn,
                                       const HwiP_Params *params);
+
+/* Below function returns the interrupt number of the HwiP handle */
+uint32_t OsalArch_getHwiIntNum(HwiP_Handle handle);
 #endif
 
 /* Below function deletes/frees up the HwiP handle created */

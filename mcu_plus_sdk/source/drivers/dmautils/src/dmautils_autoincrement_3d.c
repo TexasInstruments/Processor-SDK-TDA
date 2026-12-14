@@ -489,7 +489,7 @@ static int32_t DmaUtilsAutoInc3d_getEventNum(DmaUtilsAutoInc3d_ChannelContext * 
   uint32_t dru_local_event_start;
   CSL_ClecEventConfig cfgClec;
   uint32_t clusterId;
-  CSL_CLEC_EVTRegs * clecBaseAddr;
+  CSL_CLEC_EVTRegs * clecBaseAddr = NULL;
 
   clusterId = CSL_clecGetC7xClusterId();
   if(clusterId == CSL_C75_CPU_CLUSTER_NUM_C75_1)

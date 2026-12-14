@@ -211,16 +211,18 @@ then
             if [ ${SOC} = "j721e" ]
             then
                 sudo ln -sf $PWD/vhwa_c_models/vpac1/lib/PC/x86_64/LINUX/release/libglbce.so /usr/lib/x86_64-linux-gnu/libApicalSIM.so.1
-            # Temporary: Using VPAC3 c models for TDA54, should be VPAC4 once the models are up
-            elif [ ${SOC} = "j721s2" ] || [ ${SOC} = "j784s4" ] || [ ${SOC} = "j742s2" ] || [ ${SOC} = "tda54" ]
+            elif [ ${SOC} = "j721s2" ] || [ ${SOC} = "j784s4" ] || [ ${SOC} = "j742s2" ]
             then
                 sudo ln -sf $PWD/vhwa_c_models/vpac3/lib/PC/x86_64/LINUX/release/libglbce.so /usr/lib/x86_64-linux-gnu/libApicalSIM.so.1
+            elif [ ${SOC} = "tda54" ]
+            then
+                sudo ln -sf $PWD/vhwa_c_models/vpac4/lib/PC/x86_64/LINUX/release/libglbce.so /usr/lib/x86_64-linux-gnu/libApicalSIM.so.1
             else
                 # J722S and AM62A
                 sudo ln -sf $PWD/vhwa_c_models/vpac3l/lib/PC/x86_64/LINUX/release/libglbce.so /usr/lib/x86_64-linux-gnu/libApicalSIM.so.1
             fi
 
-            if [ ${SOC} = "am62a" ] || [ ${SOC} = "j722s" ]
+            if [ ${SOC} = "am62a" ] || [ ${SOC} = "j722s" ] || [ ${SOC} = "tda54" ]
             then
                 echo "Installing Opencv for Imaging host emulation mode"
                 arr+=("libopencv-dev") # required for building conformance tests in host emulation mode.

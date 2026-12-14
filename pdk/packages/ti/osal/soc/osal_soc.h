@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2022, Texas Instruments Incorporated
+ * Copyright (c) 2015-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -303,7 +303,12 @@
 
 /* Set the number of SemaphoreP_Handles for SAFERTOS */
 #ifndef OSAL_SAFERTOS_CONFIGNUM_TASK
+#if defined (BUILD_MCU)
+/* One additional task for the HwiP deferred interrupt task */
+#define OSAL_SAFERTOS_CONFIGNUM_TASK (OSAL_SAFERTOS_MAX_TASKP_PER_SOC + 1U)
+#else
 #define OSAL_SAFERTOS_CONFIGNUM_TASK (OSAL_SAFERTOS_MAX_TASKP_PER_SOC)
+#endif
 #endif /* OSAL_SAFERTOS_CONFIGNUM_TASK */
 
 /*********************************************************************

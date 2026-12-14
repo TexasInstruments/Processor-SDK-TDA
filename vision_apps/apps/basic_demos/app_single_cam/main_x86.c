@@ -188,7 +188,11 @@ static vx_status x86_app_create_graph(AppObj *obj)
     obj->uv8_g8_c3 = NULL;
     obj->s8_b8_c4 = NULL;
     obj->histogram = NULL;
-    obj->h3a_aew_af = NULL;
+    obj->stats_output = NULL;
+
+    /* app_create_viss()'s per-buffer image/user-data-object creation loops
+     * are bounded by obj->num_cap_buf */
+    obj->num_cap_buf = 4;
 
     tivx_raw_image_create_params_t raw_params;
 
@@ -254,12 +258,16 @@ static vx_status x86_app_create_graph(AppObj *obj)
     /*This is needed only in x86 mode*/
     SetExpPrgFxn(&g_ae_dynPrms);
 
+    /* AEWB node creation is guarded for VPAC4 and will be reverted
+     * once AEWB is enabled (ISS-1901). */
+#ifndef VPAC4
     status = app_create_aewb(obj, obj->sensor_wdr_mode);
     if(VX_SUCCESS != status)
     {
         printf("app_create_aewb failed \n");
         return -1;
     }
+#endif
 
     if (obj->ldc_enable)
     {
@@ -285,8 +293,13 @@ static void x86_app_delete_graph(AppObj *obj)
     APP_PRINTF("releasing VISS node and data objects\n");
     app_delete_viss(obj);
 
+
+    /* AEWB node deletion is guarded for VPAC4 and will be reverted
+     * once AEWB is enabled (ISS-1901). */
+#ifndef VPAC4
     APP_PRINTF("releasing AEWB node and data objects\n");
     app_delete_aewb(obj);
+#endif
 
     APP_PRINTF("releasing LDC node and data objects\n");
     app_delete_ldc(obj);
@@ -331,9 +344,9 @@ static vx_status x86_app_run_graph(AppObj *obj)
     mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO);
 
 
-    /* create output/h3a directory if not already existing */
+    /* create output/stats directory if not already existing */
     snprintf(dir_name, APP_MAX_FILE_PATH, "%s/%s",
-        obj->test_folder_root, "/output/h3a");
+        obj->test_folder_root, "/output/stats");
     mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO);
 
 
@@ -410,8 +423,8 @@ Therefore, first 2 output images will have wrong colors
         numBytesFileIO = write_output_image_nv12_8bit(output_file_name_img, obj->y8_r8_c2);
         APP_ASSERT(numBytesFileIO >= 0);
 
-#ifdef VPAC3
-        if (obj->vpac3_dual_fcp_enable)
+#if defined(VPAC3) || defined(VPAC4)
+        if (obj->dual_fcp_enable)
         {
             snprintf(output_file_name_img, APP_MAX_FILE_PATH, "%s/output/viss/img_viss_%04d.yuv12", obj->test_folder_root, i);
             APP_PRINTF(" : Saving [%s] ...\n", output_file_name_img);
@@ -419,10 +432,13 @@ Therefore, first 2 output images will have wrong colors
             APP_ASSERT(numBytesFileIO >= 0);
         }
 #endif
-        snprintf(output_file_name_img, APP_MAX_FILE_PATH, "%s/output/h3a/img_h3a_%04d.bin", obj->test_folder_root, i);
-        APP_PRINTF(" : Saving [%s] ...\n", output_file_name_img);
-        numBytesFileIO = write_h3a_image(output_file_name_img, obj->h3a_aew_af);
-        APP_ASSERT(numBytesFileIO >= 0);
+        if(NULL != obj->stats_output)
+        {
+            snprintf(output_file_name_img, APP_MAX_FILE_PATH, "%s/output/stats/img_stats_%04d.bin", obj->test_folder_root, i);
+            APP_PRINTF(" : Saving [%s] ...\n", output_file_name_img);
+            numBytesFileIO = write_stats_output(output_file_name_img, obj->stats_output);
+            APP_ASSERT(numBytesFileIO >= 0);
+        }
 
         if(fp_aewb_res)
         {
@@ -613,7 +629,7 @@ static void x86_app_parse_cfg_file(AppObj *obj, char *cfg_file_name)
             obj->ldc_enable = atoi(token);
             APP_PRINTF(" ldc_enable = [%d]\n", obj->ldc_enable);
         }
-#if defined(VPAC3) || defined(VPAC3L)
+#if defined(VPAC3) || defined(VPAC3L) || defined(VPAC4)
         else if(strcmp(token, "cac_enable")==0)
         {
             token = strtok(NULL, s);
@@ -621,12 +637,12 @@ static void x86_app_parse_cfg_file(AppObj *obj, char *cfg_file_name)
             APP_PRINTF(" cac_enable = [%d]\n", obj->cac_enable);
         }
 #endif
-#ifdef VPAC3
-        else if(strcmp(token, "vpac3_dual_fcp_enable")==0)
+#if defined(VPAC3) || defined(VPAC4)
+        else if(strcmp(token, "dual_fcp_enable")==0)
         {
             token = strtok(NULL, s);
-            obj->vpac3_dual_fcp_enable = atoi(token);
-            APP_PRINTF(" vpac3_dual_fcp_enable = [%d]\n", obj->vpac3_dual_fcp_enable);
+            obj->dual_fcp_enable = atoi(token);
+            APP_PRINTF(" dual_fcp_enable = [%d]\n", obj->dual_fcp_enable);
         }
 #endif
     }

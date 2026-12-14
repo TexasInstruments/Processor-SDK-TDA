@@ -40,6 +40,9 @@ COMP_LIST_COMMON    = $(PDK_COMMON_SAFERTOS_COMP)
 ifeq ($(CORE),$(filter $(CORE), c7x_1 c7x_2 c7x_3 c7x_4 c66xdsp_1 c66xdsp_2))
 SRCS_COMMON += osal_extended_testapp_archutils.c
 endif
+ifeq ($(CORE),$(filter $(CORE), mcu1_0 mcu2_0 mcu2_1 mcu1_1 mcu3_0 mcu3_1 mcu4_0 mcu4_1))
+SRCS_COMMON += osal_extended_testapp_deferredInt.c
+endif
 endif
 
 ifeq ($(BUILD_OS_TYPE),freertos)

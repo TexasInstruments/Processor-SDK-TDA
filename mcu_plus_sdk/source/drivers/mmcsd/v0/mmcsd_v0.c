@@ -476,7 +476,7 @@ void MMCSD_close(MMCSD_Handle handle)
                 status |= MMCSD_sendSwitchCmd(handle, switchArg);
 
                 /* Disable High Speed Ena to operate in HSSDR50 */
-                CSL_REG16_FINS(&pReg->HOST_CONTROL2, MMC_CTLCFG_HOST_CONTROL1_HIGH_SPEED_ENA, 0U);
+                CSL_REG16_FINS(&pReg->HOST_CONTROL1, MMC_CTLCFG_HOST_CONTROL1_HIGH_SPEED_ENA, 0U);
 
                 obj->uhsmode = MMCSD_UHS_MODE_SDR50;
                 status |= MMCSD_halSetUHSMode(attrs->ctrlBaseAddr, obj->uhsmode);
@@ -494,7 +494,7 @@ void MMCSD_close(MMCSD_Handle handle)
             status |= MMCSD_sendSwitchCmd(handle, switchArg);
 
             /* Disable High Speed Ena to operate in Legacy SDR */
-            CSL_REG16_FINS(&pReg->HOST_CONTROL2, MMC_CTLCFG_HOST_CONTROL1_HIGH_SPEED_ENA, 0U);
+            CSL_REG16_FINS(&pReg->HOST_CONTROL1, MMC_CTLCFG_HOST_CONTROL1_HIGH_SPEED_ENA, 0U);
 
             obj->uhsmode = MMCSD_UHS_MODE_SDR25;
             status |= MMCSD_halSetUHSMode(attrs->ctrlBaseAddr, obj->uhsmode);
@@ -520,6 +520,8 @@ void MMCSD_close(MMCSD_Handle handle)
             ClockP_usleep(5000);
 
             status |= MMCSD_halSoftReset(attrs->ctrlBaseAddr);
+            /* Explicitly clear HOST_CONTROL2 (sets ADMA2_LEN_MODE to 16-bit data length default, as soft reset leaves it set to 26-bit) */
+            CSL_REG16_FINS(&pReg->HOST_CONTROL2, MMC_CTLCFG_HOST_CONTROL2_ADMA2_LEN_MODE, 0U);
         }
 
         if(status != SystemP_SUCCESS)

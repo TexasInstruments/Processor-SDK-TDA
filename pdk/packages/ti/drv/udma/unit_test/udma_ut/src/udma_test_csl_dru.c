@@ -51,7 +51,7 @@
   #define UDMA_UTC_BASE_DRU0   (CSL_COMPUTE_CLUSTER0_MMR_DRU0_MMR_CFG_DRU_BASE)
 #else
   #define UDMA_UTC_BASE_DRU0   (CSL_COMPUTE_CLUSTER0_DRU_BASE)
-#endif 
+#endif
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */
@@ -713,6 +713,75 @@ int32_t UdmaTestCSLDruQueueConfig(UdmaTestTaskObj *taskObj)
             GT_0trace(taskObj->traceMask, GT_ERR,
                       " |TEST INFO|:: FAIL:: UDMA:: CSL_druChSetEvent:: Neg:: "
                       " Check CSL_druChGetTriggerRegAddr when ChId is invalid!!\n");
+            retVal = UDMA_EFAIL;
+        }
+        else
+        {
+            retVal = UDMA_SOK;
+        }
+    }
+
+    return retVal;
+}
+
+/*
+ * Test Case Description: Verifies the function ruGetCauseRegs
+ * Test scenario 1: Check when pRegs is NULL
+ * Test scenario 2: Check when testDruCause is NULL
+ * Test scenario 3: Check when all the arguments are correct
+ */
+int32_t UdmaTestCSLDruGetCauseRegs(UdmaTestTaskObj *taskObj)
+{
+    int32_t            retVal  = UDMA_SOK;
+    CSL_DRU_t         *pRegs   = ((CSL_DRU_t *) UDMA_UTC_BASE_DRU0);
+    CSL_DRU_CAUSE      druCause;
+    CSL_DRU_CAUSE     *testDruCause = NULL;
+
+    GT_1trace(taskObj->traceMask, GT_INFO1,
+              " |TEST INFO|:: Task:%d: CSL_druGetCauseRegs Testcase ::\r\n",
+              taskObj->taskId);
+
+    /* Test scenario 1: Check when DRU register base is NULL */
+    retVal = CSL_druGetCauseRegs(NULL, testDruCause);
+    if(CSL_PASS == retVal)
+    {
+        GT_0trace(taskObj->traceMask, GT_ERR,
+                  " |TEST INFO|:: FAIL:: UDMA:: CSL_druGetCauseRegs:: Neg:: "
+                  " Check when pRegs is NULL!!\n");
+        retVal = UDMA_EFAIL;
+    }
+    else
+    {
+        retVal = UDMA_SOK;
+    }
+
+    if(UDMA_SOK == retVal)
+    {
+        /* Test scenario 2: Check CSL_druChGetTriggerRegAddr when  DRU register base is NULL */
+        retVal = CSL_druGetCauseRegs(pRegs, NULL);
+        if(CSL_PASS == retVal)
+        {
+            GT_0trace(taskObj->traceMask, GT_ERR,
+                    " |TEST INFO|:: FAIL:: UDMA:: CSL_druGetCauseRegs:: Neg:: "
+                    " Check when testDruCause is NULL!!\n");
+            retVal = UDMA_EFAIL;
+        }
+        else
+        {
+            retVal = UDMA_SOK;
+        }
+    }
+
+    if(UDMA_SOK == retVal)
+    {
+        /* Test scenario 3: Check when all the arguments are correct */
+        testDruCause = &druCause;
+        retVal = CSL_druGetCauseRegs(pRegs, testDruCause);
+        if(CSL_PASS != retVal)
+        {
+            GT_0trace(taskObj->traceMask, GT_ERR,
+                    " |TEST INFO|:: FAIL:: UDMA:: CSL_druGetCauseRegs:: Pos:: "
+                    " Check when all the arguments are correct!!\n");
             retVal = UDMA_EFAIL;
         }
         else

@@ -146,6 +146,9 @@ const Ipc_ResourceTable ti_ipc_remoteproc_ResourceTable __attribute__ ((section 
 #elif defined (MCU_SDK)
         offsetof(Ipc_ResourceTable, Trace),
 #endif
+#if defined (PDK)
+        offsetof(Ipc_ResourceTable, features),
+#endif
     },
 
     /* rpmsg vdev entry */
@@ -197,6 +200,19 @@ const Ipc_ResourceTable ti_ipc_remoteproc_ResourceTable __attribute__ ((section 
         (TRACE_INTS_VER0 | TYPE_TRACE), TRACEBUFADDR, 0x80000, 0, "trace:r52p",
 #endif
     },
+#if defined (PDK)
+    /* vendor features entry */
+    {
+        IPC_TI_FW_FEATS, sizeof(Ipc_FWFeats), IPC_TI_RSC_MAGIC,
+#if defined (BUILD_MCU1_0)
+        TI_MCU_ALWAYS_ON,
+#elif defined (SOC_J721E)
+        TI_MCU_GS_SUPPORT,
+#else
+        (TI_MCU_GS_SUPPORT | TI_MCU_LPM_SUPPORT),
+#endif
+    },
+#endif
 };
 
 void *appGetIpcResourceTable()

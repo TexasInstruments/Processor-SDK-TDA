@@ -526,6 +526,16 @@ int32_t CSL_druGetQueueStatus(const CSL_DRU_t *pRegs,
                               uint32_t queueId,
                               CSL_DruQueueStatus *status);
 
+/**
+ *  \brief   This API returns the DRU CAUSE registers.
+ *
+ *  \param   pRegs       [IN] DRU register base.
+ *  \param   druCause    [OUT] Pointer to DRU CAUSE structure to be filled.
+ *
+ *  \return \ref CSL_ErrType_t
+ */
+int32_t CSL_druGetCauseRegs(const CSL_DRU_t *pRegs, CSL_DRU_CAUSE *druCause);
+
 /* ========================================================================== */
 /*                       Static Function Definitions                          */
 /* ========================================================================== */

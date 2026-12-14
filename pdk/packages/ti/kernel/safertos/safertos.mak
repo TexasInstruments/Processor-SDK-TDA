@@ -19,6 +19,9 @@ endif
 ifeq ($(ISA),$(filter $(ISA), c7x))
 SRCDIR += $(PDK_SAFERTOS_COMP_PATH)/TI_CGT/c7x
 SRCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/checkpoints
+SRCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/portable/$(SAFERTOS_ISA_EXT_$(ISA))/$(SAFERTOS_COMPILER_EXT_$(ISA))/c71x
+SRCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/runtimestats
+SRCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/runtimestats/NoWrapper
 endif
 
 INCDIR = ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/checkpoints
@@ -35,6 +38,7 @@ INCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRT
 endif
 ifeq ($(ISA),$(filter $(ISA), c7x))
 INCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/api/NoWrapper
+INCDIR += ${SAFERTOS_KERNEL_INSTALL_PATH_$(ISA)}/source_code_and_projects/SafeRTOS/runtimestats/NoWrapper
 INCDIR += $(PDK_SAFERTOS_COMP_PATH)/TI_CGT/c7x
 INCDIR += $(PDK_CSL_COMP_PATH)/arch/c7x
 endif
@@ -53,6 +57,10 @@ SRCS_COMMON += \
     eventgroups.c \
     semaphore.c \
     list.c
+
+ifeq ($(ISA),$(filter $(ISA), c7x r5f))
+SRCS_COMMON += weakStubs.c
+endif
 
 # SafeRTOS task and portable does not compile in CPP build. Skip it for CPP build
 ifneq ($(CPLUSPLUS_BUILD), yes)
@@ -89,6 +97,8 @@ SRCS_COMMON += \
 endif
 
 ifeq ($(ISA),$(filter $(ISA), c7x))
+SRCS_COMMON += \
+    runtimestats.c
 # Following does not compile in CPP build. Skip it for CPP build
 ifneq ($(CPLUSPLUS_BUILD), yes)
 SRCS_COMMON += \

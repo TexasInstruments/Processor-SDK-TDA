@@ -6732,6 +6732,38 @@
             "example"
         ],
         "resourceSubClass": [
+            "example.gettingstarted"
+        ],
+        "description": "A \"IP FMA DSS\" example that refreshes the DSS lookup table (CLUT/gamma) memories in software on every frame. CPU is MAIN-R5FSS0-0 running FREERTOS.",
+        "name": "ip_fma_dss_lookup_table",
+        "location": "../../examples/ip_fma/dss_lookup_table/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_lookup_table",
+            "main-r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
             "example.general"
         ],
         "description": "DCC Software read-back of written configuration Safety Mechanism example (shares clk_ip_fma_app main, links sdl_ipfma) CPU is MCU-R5FSS0-0 running NORTOS.",
@@ -6814,6 +6846,102 @@
             "ip_fma",
             "ddr_readback_of_written_config",
             "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "SA3UL periodic software readback of static configuration registers example CPU is MAIN-R5FSS0-0 running NORTOS.",
+        "name": "sa3ul_static_regs_readback",
+        "location": "../../examples/ip_fma/sa3ul_static_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "sa3ul_static_regs_readback",
+            "main-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "SA3UL software readback of dynamic configuration registers example CPU is MAIN-R5FSS0-0 running NORTOS.",
+        "name": "sa3ul_dynamic_regs_readback",
+        "location": "../../examples/ip_fma/sa3ul_dynamic_regs_readback/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "sa3ul_dynamic_regs_readback",
+            "main-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.gettingstarted"
+        ],
+        "description": "A simple \"IP FMA RATELIMIT\" Example.  CPU is MCU-R5FSS0-0 running NORTOS.",
+        "name": "ip_fma_rl",
+        "location": "../../examples/ip_fma/rl_ip_fma_app/j722s-evm/mcu-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "rl_ip_fma_app",
+            "mcu-r5fss0-0_nortos"
         ],
         "mainCategories": [
             [
@@ -7524,6 +7652,166 @@
         "resourceSubClass": [
             "example.general"
         ],
+        "description": "A Ip Fma Dss Underflow Leading To Synclost Example. CPU is WKUP-R5FSS0-0 running FREERTOS.",
+        "name": "ip_fma_dss_underflow_leading_to_synclost",
+        "location": "../../examples/ip_fma/dss_syncloss/j722s-evm/wkup-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_syncloss",
+            "wkup-r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "A Ip Fma Dss Underflow Leading To Synclost Example. CPU is MAIN-R5FSS0-0 running FREERTOS.",
+        "name": "ip_fma_dss_underflow_leading_to_synclost",
+        "location": "../../examples/ip_fma/dss_syncloss/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_syncloss",
+            "main-r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "A Ip Fma Dss Underflow Leading To Synclost Example. CPU is C75SS0-0 running FREERTOS.",
+        "name": "ip_fma_dss_underflow_leading_to_synclost",
+        "location": "../../examples/ip_fma/dss_syncloss/j722s-evm/c75ss0-0_freertos/ti-c7000/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ccs"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_syncloss",
+            "c75ss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "A Ip Fma Dss Underflow Leading To Synclost Example. CPU is C75SS1-0 running FREERTOS.",
+        "name": "ip_fma_dss_underflow_leading_to_synclost",
+        "location": "../../examples/ip_fma/dss_syncloss/j722s-evm/c75ss1-0_freertos/ti-c7000/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ccs"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_syncloss",
+            "c75ss1-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.gettingstarted"
+        ],
+        "description": "A simple \"IP FMA DDR\" Example.  CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "ip_fma_ddr",
+        "location": "../../examples/ip_fma/ddr_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "ddr_ip_fma_app",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
         "description": "An SBL example to check if non-booted cores are properly switched off. CPU is WKUP-R5FSS0-0 running NORTOS.",
         "name": "sbl_non_booted_core_test",
         "location": "../../test/drivers/boot/sbl_non_booted_core_test/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
@@ -7807,6 +8095,35 @@
         "subCategories": [
             "empty",
             "system_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "A Ip Fma Dss Underflow Leading To Synclost System Example.",
+        "name": "ip_fma_dss_underflow_leading_to_synclost",
+        "location": "../../examples/ip_fma/dss_syncloss/j722s-evm/system_freertos/system.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "dss_syncloss",
+            "system_freertos"
         ],
         "mainCategories": [
             [

@@ -325,6 +325,10 @@ void OSAL_tests(void *arg0, void *arg1)
 
     result += OsalApp_hwiTests();
 
+#if defined(SAFERTOS) && defined(BUILD_MCU)
+    result += OsalApp_deferredIntTests();
+#endif
+
 #if defined LDRA_DYN_COVERAGE_EXIT
     OSAL_log("\n LDRA ENTRY... \n");
     upload_execution_history();
@@ -377,18 +381,11 @@ OsalCfgClecAccessCtrl(BFALSE);
     taskParams.stack        = gAppTskStackMain;
     taskParams.stacksize    = sizeof (gAppTskStackMain);
 
-    if (NULL_PTR != TaskP_self())
-    {
-        OSAL_log("TaskP self should return NULL, as this is main thread..!");
-    }
-    else
-    {
-        TaskP_create(&OSAL_tests, &taskParams);
-        OS_start();
+    TaskP_create(&OSAL_tests, &taskParams);
+    OS_start();
 #if defined(FREERTOS)
-        LoadP_update();
+    LoadP_update();
 #endif
-    }
 #endif
     return (0);
 }

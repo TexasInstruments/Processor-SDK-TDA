@@ -389,6 +389,19 @@ int32_t CSL_dssVidPipeSetConfig(CSL_dss_pipeRegs *pipeRegs,
                                 const CSL_DssVidPipeVC1Cfg *vc1Cfg);
 
 /**
+ *  \brief Configure CLUT entries for DSS Video Pipe
+ *
+ *  \param pipeRegs    Pointer to a #CSL_dss_pipeRegs structure
+ *                     containing the Video Pipe configuration
+ *  \param clutData    Pointer to an array of CLUT entries
+ *                     (#CSL_DSS_NUM_LUT_ENTRIES)
+ *
+ *  \return None
+ */
+void CSL_dssVidPipeSetClutConfig(CSL_dss_pipeRegs *pipeRegs,
+                                 const uint32_t *clutData);
+
+/**
  *  \brief Configure the Video Pipe DMA parameters
  *
  *  \param pipeRegs    Pointer to a #CSL_dss_pipeRegs structure

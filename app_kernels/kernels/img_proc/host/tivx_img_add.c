@@ -165,7 +165,20 @@ vx_status tivxAddKernelImgAdd(vx_context context)
              *
              * \code
              */
-            tivxAddKernelTarget(kernel, TIVX_TARGET_DSP_C7_1);
+            status = tivxAddKernelTarget(kernel, TIVX_TARGET_DSP_C7_1);
+
+            #if (C7X_COUNT > 1U)
+            #if defined(SOC_J721S2)
+            status = tivxAddKernelTarget(kernel, TIVX_TARGET_DSP1);
+            #else
+            status = tivxAddKernelTarget(kernel, TIVX_TARGET_DSP_C7_2);
+            #endif /* #if defined(SOC_J721S2) */
+            #endif /* #if (C7X_COUNT > 1U) */
+
+            if (status != VX_SUCCESS)
+            {
+                printf(" ERROR: tivxAddKernelTarget failed %d!!!\n", status);
+            }
             /** \endcode */
         }
     }

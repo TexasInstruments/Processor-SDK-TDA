@@ -64,6 +64,21 @@
 #define CSL_ARM_R5_MPU_REGION_AC_B_SHIFT                    (0x00000000U)
 #define CSL_ARM_R5_MPU_REGION_AC_C_SHIFT                    (0x00000001U)
 
+/* Linker-defined symbols. */
+extern portUInt32Type lnkKernelFuncStartAddr;
+extern portUInt32Type lnkKernelFuncEndAddr;
+
+extern portUInt32Type lnkKernelDataStartAddr;
+extern portUInt32Type lnkKernelDataEndAddr;
+
+
+/* The address and size of the Kernel flash section. */
+#define configKERNEL_FLASH_ADDR             ( ( portUInt32Type ) &lnkKernelFuncStartAddr )
+#define configKERNEL_FLASH_END_ADDR         ( ( portUInt32Type ) &lnkKernelFuncEndAddr )
+
+/* The address and size of the Kernel data section. */
+#define configKERNEL_DATA_ADDR             ( ( portUInt32Type ) &lnkKernelDataStartAddr )
+#define configKERNEL_DATA_END_ADDR         ( ( portUInt32Type ) &lnkKernelDataEndAddr )
 
 /*-----------------------------------------------------------------------------
  * Local Prototypes
@@ -75,6 +90,8 @@
 
 /* Set DLFO bit is defined in portasm.S. */
 void vPortSetDLFOBit( void );
+
+extern void vPortCacheEnable( void );
 
 /*-----------------------------------------------------------------------------
  * Local Variables
@@ -410,20 +427,39 @@ __attribute__((section(".startupCode"))) void __mpu_init( void )
 {
     portBaseType xInitMpuResult;
 
+    mpuInitKernelRegionsType xInitKernelRegions;
+
+    /* Set addresses, Kernel Flash and Kernel Data regions, all sub-regions are enabled. */
+    xInitKernelRegions.xKernelFlashParams.ulKrnlRegionBaseAddress = configKERNEL_FLASH_ADDR;
+    xInitKernelRegions.xKernelFlashParams.ulKrnlRegionEndAddress  = configKERNEL_FLASH_END_ADDR;
+    xInitKernelRegions.xKernelFlashParams.ulKrnlSubRegionControl  = mpuREGION_ALL_SUB_REGIONS_ENABLED;
+
+    xInitKernelRegions.xKernelDataParams.ulKrnlRegionBaseAddress  = configKERNEL_DATA_ADDR;
+    xInitKernelRegions.xKernelDataParams.ulKrnlRegionEndAddress   = configKERNEL_DATA_END_ADDR;
+    xInitKernelRegions.xKernelDataParams.ulKrnlSubRegionControl   = mpuREGION_ALL_SUB_REGIONS_ENABLED;
+
     /* Override the startup code mpu initialisation. */
 
     /* Region 0 configuration: whole 4 GB */
     xInitMpuResult = xMPUConfigureWholeMemory( 0U,
                                                    mpuREGION_PRIVILEGED_READ_WRITE_USER_READ_WRITE,
-                                                   0U );
+                                                   mpuREGION_ALL_SUB_REGIONS_ENABLED );
 
     if( pdPASS == xInitMpuResult )
     {
         xInitMpuResult = xConfigureMPU();
     }
 
-    /* Configure the regions in the MPU that are common to all tasks. */
-    vMPUSetupMPU();
+    if( pdPASS == xInitMpuResult )
+    {
+        /* Configure the regions in the MPU that are common to all tasks and start the MPU. */
+        xInitMpuResult = xMPUConfigureMPU( &xInitKernelRegions );
+    }
+    if( pdPASS == xInitMpuResult )
+    {
+        /* Enable the cache. */
+        vPortCacheEnable();
+    }
 }
 /*-------------------------------------------------------------------------*/
 

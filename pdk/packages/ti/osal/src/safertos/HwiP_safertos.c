@@ -49,6 +49,7 @@ void HwiP_Params_init(HwiP_Params *params)
     params->priority = HWIP_USE_DEFAULT_PRIORITY;
     params->evtId    = EventP_ID_NONE;
     params->enableIntr = UTRUE;
+    params->isDeferred = BFALSE;
 #if defined (__ARM_ARCH_7A__) || defined(__aarch64__) || ((__ARM_ARCH == 7) && (__ARM_ARCH_PROFILE == 'R'))
     params->triggerSensitivity = OSAL_ARM_GIC_TRIG_TYPE_LEVEL;
 #if !((__ARM_ARCH == 7) && (__ARM_ARCH_PROFILE == 'R'))
@@ -81,6 +82,12 @@ HwiP_Handle HwiP_create(uint32_t interruptNum, HwiP_Fxn hwiFxn, const HwiP_Param
         {
             gOsalHwiPeak = gOsalHwiAllocCnt;
         }
+#if defined (BUILD_MCU)
+        if(BTRUE == params->isDeferred)
+        {
+            HwiP_deferredIntRegister(interruptNum, handle, (CSL_TRUE == params->enableIntr));
+        }
+#endif
     }
     return (handle);
 }
@@ -93,6 +100,8 @@ HwiP_Handle HwiP_createDirect(uint32_t interruptNum, HwiP_DirectFxn hwiFxn,
 {
     HwiP_Handle handle;
 #if defined (BUILD_MCU)
+    /* Deferred execution is not allowed for direct interrupts. */
+    DebugP_assert(BTRUE != params->isDeferred);
     handle = OsalArch_HwiPCreateDirect(interruptNum, hwiFxn, params);
 #else
     handle = NULL_PTR;
@@ -116,18 +125,42 @@ HwiP_Handle HwiP_createDirect(uint32_t interruptNum, HwiP_DirectFxn hwiFxn,
 HwiP_Status HwiP_delete(HwiP_Handle handle)
 {
     HwiP_Status status;
+#if defined (BUILD_MCU)
+    uint32_t    interruptNum;
+    uintptr_t   key;
+#endif
 
     if(NULL_PTR != handle)
     {
-        status = OsalArch_HwiPDelete(handle);
+#if defined (BUILD_MCU)
+        /* Read before delete, the handle may be reused afterwards */
+        interruptNum = OsalArch_getHwiIntNum(handle);
 
-        if(HwiP_OK == status)
+        key = HwiP_disable();
+        if(BTRUE == HwiP_deferredIntIsOutstanding(interruptNum))
         {
-            if(0U < gOsalHwiAllocCnt)
+            /* Callback is queued or executing, registration must stay valid */
+            status = HwiP_FAILURE;
+        }
+        else
+#endif
+        {
+            status = OsalArch_HwiPDelete(handle);
+
+            if(HwiP_OK == status)
             {
-                gOsalHwiAllocCnt--;
+                if(0U < gOsalHwiAllocCnt)
+                {
+                    gOsalHwiAllocCnt--;
+                }
+#if defined (BUILD_MCU)
+                HwiP_deferredIntRegister(interruptNum, NULL_PTR, BFALSE);
+#endif
             }
         }
+#if defined (BUILD_MCU)
+        HwiP_restore(key);
+#endif
    }
    else
    {
@@ -157,6 +190,9 @@ void HwiP_clearInterrupt(uint32_t interruptNum)
 void HwiP_disableInterrupt(uint32_t interruptNum)
 {
     OsalArch_disableInterrupt(interruptNum);
+#if defined (BUILD_MCU)
+    HwiP_deferredIntSetEnabled(interruptNum, BFALSE);
+#endif
     return;
 }
 
@@ -165,7 +201,16 @@ void HwiP_disableInterrupt(uint32_t interruptNum)
  */
 void HwiP_enableInterrupt(uint32_t interruptNum)
 {
-    OsalArch_enableInterrupt(interruptNum);
+#if defined (BUILD_MCU)
+    if(BTRUE == HwiP_deferredIntIsRegistered(interruptNum))
+    {
+        HwiP_deferredIntEnable(interruptNum);
+    }
+    else
+#endif
+    {
+        OsalArch_enableInterrupt(interruptNum);
+    }
     return;
 }
 
@@ -183,8 +228,7 @@ uintptr_t HwiP_disable(void)
     }
     else
     {
-        DebugP_assert( 1 == Osal_isInPrivilegeMode() );
-        portENTER_CRITICAL_WITHIN_API();
+        safertosapiENTER_CRITICAL();
     }
 
     return (key);
@@ -202,8 +246,7 @@ void HwiP_restore(uintptr_t key)
     }
     else
     {
-        DebugP_assert( 1 == Osal_isInPrivilegeMode() );
-        portEXIT_CRITICAL_WITHIN_API();
+        safertosapiEXIT_CRITICAL();
     }
 
     return;

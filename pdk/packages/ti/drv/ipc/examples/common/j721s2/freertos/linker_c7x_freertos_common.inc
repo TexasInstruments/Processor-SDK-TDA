@@ -50,10 +50,10 @@ SECTIONS
 
     GROUP:      >  __CORE_DDR_SPACE
     {
-        .data.Mmu_tableArray          : type=NOINIT
+        .data.Mmu_tableArray          : type=NOLOAD
         .data.Mmu_tableArraySlot      : type=NOINIT
         .data.Mmu_level1Table         : type=NOINIT
-        .data.Mmu_tableArray_NS       : type=NOINIT
+        .data.Mmu_tableArray_NS       : type=NOLOAD
         .data.Mmu_tableArraySlot_NS   : type=NOINIT
         .data.Mmu_level1Table_NS      : type=NOINIT
     }

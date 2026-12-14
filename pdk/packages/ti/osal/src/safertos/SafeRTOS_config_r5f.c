@@ -1,5 +1,5 @@
 /*
- *  Copyright ( C ) 2022 Texas Instruments Incorporated
+ *  Copyright ( C ) 2022-2026 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -63,10 +63,27 @@
 
 #define UNUSED(x)   (x = x)
 
+/* Linker-defined symbols. */
+extern portUInt32Type lnkKernelFuncStartAddr;
+extern portUInt32Type lnkKernelFuncEndAddr;
+
+extern portUInt32Type lnkKernelDataStartAddr;
+extern portUInt32Type lnkKernelDataEndAddr;
+
+
+/* The address and size of the Kernel flash section. */
+#define configKERNEL_FLASH_ADDR             ( ( portUInt32Type ) &lnkKernelFuncStartAddr )
+#define configKERNEL_FLASH_END_ADDR         ( ( portUInt32Type ) &lnkKernelFuncEndAddr )
+
+/* The address and size of the Kernel data section. */
+#define configKERNEL_DATA_ADDR             ( ( portUInt32Type ) &lnkKernelDataStartAddr )
+#define configKERNEL_DATA_END_ADDR         ( ( portUInt32Type ) &lnkKernelDataEndAddr )
+
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
-
+/* External function prototypes. */
+extern void vPortCacheEnable( void );
 /* Disable I/D caches */
 extern uint32_t CSL_armR5StartupCacheEnableAllCache( uint32_t enable );
 /* Disable force write-thru */
@@ -137,6 +154,17 @@ __attribute__((section(".startupCode"))) void __mpu_init( void )
 {
     portBaseType xInitMpuResult;
 
+    mpuInitKernelRegionsType xInitKernelRegions;
+
+    /* Set addresses, Kernel Flash and Kernel Data regions, all sub-regions are enabled. */
+    xInitKernelRegions.xKernelFlashParams.ulKrnlRegionBaseAddress = configKERNEL_FLASH_ADDR;
+    xInitKernelRegions.xKernelFlashParams.ulKrnlRegionEndAddress  = configKERNEL_FLASH_END_ADDR;
+    xInitKernelRegions.xKernelFlashParams.ulKrnlSubRegionControl  = mpuREGION_ALL_SUB_REGIONS_ENABLED;
+
+    xInitKernelRegions.xKernelDataParams.ulKrnlRegionBaseAddress  = configKERNEL_DATA_ADDR;
+    xInitKernelRegions.xKernelDataParams.ulKrnlRegionEndAddress   = configKERNEL_DATA_END_ADDR;
+    xInitKernelRegions.xKernelDataParams.ulKrnlSubRegionControl   = mpuREGION_ALL_SUB_REGIONS_ENABLED;
+
     /* Disable the MPU region, before configuring it. */
     Osal_disableMPU();
 
@@ -145,7 +173,7 @@ __attribute__((section(".startupCode"))) void __mpu_init( void )
     /* Region 0 configuration: whole 4 GB */
     xInitMpuResult = xMPUConfigureWholeMemory( 0U,
                                                    mpuREGION_PRIVILEGED_READ_WRITE_USER_READ_WRITE,
-                                                   0U );
+                                                   mpuREGION_ALL_SUB_REGIONS_ENABLED );
 
 
     if( pdPASS == xInitMpuResult )
@@ -153,16 +181,16 @@ __attribute__((section(".startupCode"))) void __mpu_init( void )
         xInitMpuResult = xConfigureMPU();
     }
 
-    /* Configure the regions in the MPU that are common to all tasks. */
-    vMPUSetupMPU();
-    /* Disable I/D caches */
-    CSL_armR5StartupCacheEnableAllCache( CSL_CACHE_DISABLE );
-    /* Disable force write-thru */
-    CSL_armR5StartupCacheEnableForceWrThru( CSL_CACHE_DISABLE );
-    /* Invalidate I/D caches */
-    CSL_armR5StartupCacheInvalidateAllCache();
-    /* Enable I/D caches */
-    CSL_armR5StartupCacheEnableAllCache( CSL_CACHE_ENABLE );
+    if( pdPASS == xInitMpuResult )
+    {
+        /* Configure the regions in the MPU that are common to all tasks and start the MPU. */
+        xInitMpuResult = xMPUConfigureMPU( &xInitKernelRegions );
+    }
+    if( pdPASS == xInitMpuResult )
+    {
+        /* Enable the cache. */
+        vPortCacheEnable();
+    }
 }
 /*-------------------------------------------------------------------------*/
 
@@ -307,21 +335,29 @@ void vApplicationInterruptHandlerHook( void )
             gOsalISRHooks.preISRHook(gOsalISRHooks.preISRHookArgs);
         }
 
-        /* Clear pulse-type interrupt before calling ISR */
-        if( CSL_VIM_INTR_TYPE_PULSE == intrSrcType[intNum] )
+        if( BTRUE == HwiP_deferredIntIsRegistered( intNum ) )
         {
-            CSL_vimClrIntrPending( (CSL_vimRegs *)gVimBaseAddr, intNum );
+            /* Callback is executed by the deferred interrupt task */
+            HwiP_deferredIntQueue( intNum );
         }
-        /* Call ISR */
-        if( NULL != fxnArray[intNum] )
+        else
         {
-            fxnPtr = fxnArray[intNum];
-            fxnPtr(argArray[intNum]);
-        }
-        /* Clear level-type interrupt after calling ISR */
-        if( CSL_VIM_INTR_TYPE_LEVEL == intrSrcType[intNum] )
-        {
-            CSL_vimClrIntrPending( (CSL_vimRegs *)gVimBaseAddr, intNum );
+            /* Clear pulse-type interrupt before calling ISR */
+            if( CSL_VIM_INTR_TYPE_PULSE == intrSrcType[intNum] )
+            {
+                CSL_vimClrIntrPending( (CSL_vimRegs *)gVimBaseAddr, intNum );
+            }
+            /* Call ISR */
+            if( NULL != fxnArray[intNum] )
+            {
+                fxnPtr = fxnArray[intNum];
+                fxnPtr(argArray[intNum]);
+            }
+            /* Clear level-type interrupt after calling ISR */
+            if( CSL_VIM_INTR_TYPE_LEVEL == intrSrcType[intNum] )
+            {
+                CSL_vimClrIntrPending( (CSL_vimRegs *)gVimBaseAddr, intNum );
+            }
         }
         /* Acknowledge interrupt servicing */
         CSL_vimAckIntr( (CSL_vimRegs *)gVimBaseAddr, (CSL_VimIntrMap)intrMap[intNum] );
@@ -469,7 +505,7 @@ void vRtsGetElapsedCPUTime( volatile portUInt32Type *pulTaskSwitchedInTime, port
     portUInt32Type ulTimeValue;
 
     /* Update missed ticks is scheduler is suspended */
-    ulTickCurr += uxMissedTicks;
+    ulTickCurr += (portUInt32Type) uxMissedTicks;
 
     if( ( ulTickCurr == ulRtsLastTickCount ) && ( ulCountCurr < ulCountPrev ) )
     {

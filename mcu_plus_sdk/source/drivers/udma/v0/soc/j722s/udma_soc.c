@@ -1,5 +1,5 @@
 /*
- *  Copyright (C) 2023-25 Texas Instruments Incorporated
+ *  Copyright (C) 2023-26 Texas Instruments Incorporated
  *
  *  Redistribution and use in source and binary forms, with or without
  *  modification, are permitted provided that the following conditions
@@ -48,8 +48,8 @@
 /*                           Macros & Typedefs                                */
 /* ========================================================================== */
 
-#define UDMA_SOC_TX_MAPPED_FLOW_ENTRY(base, index, size) {base+(size*index), \
-                                                    base+(size*index)+1, size-1}
+#define UDMA_SOC_TX_MAPPED_FLOW_ENTRY(base, index, size) {((base)+((size)*(index))), \
+                                                    ((base)+((size)*(index))+1), ((size)-1)}
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */

@@ -136,11 +136,11 @@ typedef struct {
     vx_node  node_aewb;
     tivx_display_params_t display_params;
     vx_node displayNode;
-    #ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Display params and node for MV */
     tivx_display_params_t display_params_MV;
     vx_node displayNode_MV;
-    #endif
+#endif
     vx_enum  ae_awb_result_type;
     tivx_raw_image raw;
     tivx_raw_image raw_frames[MAX_NUM_BUF];
@@ -151,8 +151,8 @@ typedef struct {
     vx_image y8_r8_c2_frames[MAX_NUM_BUF];
     vx_image uv8_g8_c3;
     vx_image s8_b8_c4;
-    vx_user_data_object h3a_aew_af;
-    vx_user_data_object h3a_aew_af_frames[MAX_NUM_BUF];
+    vx_user_data_object stats_output;
+    vx_user_data_object stats_output_frames[MAX_NUM_BUF];
     vx_user_data_object configuration;
     vx_distribution histogram;
     tivx_vpac_viss_params_t viss_params;
@@ -164,17 +164,17 @@ typedef struct {
     vx_user_data_object dcc_param_2a;
     vx_user_data_object dcc_param_ldc;
     vx_user_data_object display_param_obj;
-    #ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Display params object for MV */
     vx_user_data_object display_param_MV_obj;
-    #endif
+#endif
 
     vx_object_array cap_frames[MAX_NUM_BUF];
     vx_image display_image;
-    #ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Display image for MV */
     vx_image display_image_MV;
-    #endif
+#endif
     vx_image viss_out_luma[MAX_NUM_BUF];
     vx_uint8 sensor_sel;
     vx_uint32 num_frames_to_run;
@@ -271,10 +271,13 @@ typedef struct {
     uint8_t* fs_dcc_buf_ldc;
     uint32_t fs_dcc_numbytes_ldc;
 #endif
-#ifdef VPAC3
-    uint32_t vpac3_dual_fcp_enable;
+#if defined(VPAC3) || defined(VPAC4)
+    uint32_t dual_fcp_enable;
 #endif
-#if defined(VPAC3) || defined(VPAC3L)
+#ifdef VPAC4
+    uint32_t mv_display_enable;
+#endif
+#if defined(VPAC3) || defined(VPAC3L) || defined(VPAC4)
     uint32_t cac_enable;
 #endif
 
@@ -284,7 +287,7 @@ typedef struct {
     uint32_t save_debug_images_enable;
     int32_t  debug_save_file_index;
     vx_int32 y8_r8_c2_graph_param_idx;
-    vx_int32 h3a_aew_af_graph_param_idx;
+    vx_int32 stats_output_graph_param_idx;
     vx_int32 ldc_out_graph_param_idx;
 
 #if defined(A72) || defined(A53) || defined(A720)
@@ -300,7 +303,7 @@ typedef struct {
     tivx_raw_image debug_last_raw;
     vx_image debug_last_cap_yuv;
     vx_image debug_last_y8_r8_c2;
-    vx_user_data_object debug_last_h3a;
+    vx_user_data_object debug_last_stats;
     vx_image debug_last_ldc_out;
     vx_image debug_last_scaler_out;
 #endif
@@ -309,8 +312,12 @@ typedef struct {
 vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode);
 vx_status app_delete_viss(AppObj *obj);
 
+/* AEWB node APIs are guarded for VPAC4 and will be reverted
+ * once AEWB is enabled (ISS-1901). */
+#ifndef VPAC4
 vx_status app_create_aewb(AppObj *obj, uint32_t sensor_wdr_mode);
 vx_status app_delete_aewb(AppObj *obj);
+#endif
 
 vx_status app_delete_ldc(AppObj *obj);
 vx_status app_create_ldc(AppObj *obj, vx_image ldc_in_image);
@@ -321,7 +328,7 @@ vx_int32 write_output_image_yuv422_8bit(char * file_name, vx_image out_yuv);
 vx_int32 write_output_image_nv12_8bit(char * file_name, vx_image out_nv12);
 vx_int32 read_test_image_raw(char *raw_image_fname, tivx_raw_image raw_image, vx_uint32 test_mode);
 vx_int32 write_output_image_raw(char * file_name, tivx_raw_image raw_image);
-vx_int32 write_h3a_image(char * file_name, vx_user_data_object out_h3a);
+vx_int32 write_stats_output(char * file_name, vx_user_data_object out_stats);
 void app_set_cfg_default(AppObj *obj);
 
 

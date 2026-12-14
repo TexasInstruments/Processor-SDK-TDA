@@ -207,11 +207,13 @@ else
  endif
 endif
 
+$(BINDIR)/syscfg_c.rov.xs:
+	$(MKDIR) -p $(BINDIR)
+	$(CP) -n $(pdk_PATH)/ti/kernel/freertos/rov/syscfg_c.rov.xs $(BINDIR)
+
 $(EXE_NAME) : $(OBJ_PATHS_ASM) $(OBJ_PATHS) $(LIB_PATHS) $(LNKCMD_FILE)
 ifeq ($(BUILD_OS_TYPE), freertos)
-ifeq ($(wildcard $(BINDIR)/syscfg_c.rov.xs),)
-	$(CP) -n $(pdk_PATH)/ti/kernel/freertos/rov/syscfg_c.rov.xs $(BINDIR)
-endif
+$(EXE_NAME): $(BINDIR)/syscfg_c.rov.xs
 endif
 	$(ECHO) \# Linking into $(EXE_NAME)...
 	$(ECHO) \#

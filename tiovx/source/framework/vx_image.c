@@ -1323,9 +1323,20 @@ VX_API_ENTRY vx_image VX_API_CALL vxCreateImageFromHandle(vx_context context, vx
                         /* ptrs[plane_idx] can be NULL */
                         mem_ptr->shared_ptr = tivxMemHost2SharedPtr(mem_ptr->host_ptr, (vx_enum)TIVX_MEM_EXTERNAL_SHARED);
 
-                        tivxCheckStatus(&status, tivxMemBufferUnmap((void*)(uintptr_t)mem_ptr->host_ptr,
-                            obj_desc->mem_size[plane_idx], (vx_enum)TIVX_MEM_EXTERNAL_SHARED,
-                            (vx_enum)VX_WRITE_ONLY));
+                        if(mem_ptr->shared_ptr == (uint64_t)0)
+                        {
+                            (void)vxReleaseImage(&image);
+
+                            image = (vx_image)ownGetErrorObject(context, (vx_status)VX_ERROR_NO_MEMORY);
+                            status = (vx_status)VX_ERROR_NO_MEMORY;
+                            VX_PRINT(VX_ZONE_ERROR, "could not translate host pointer to shared pointer\n");
+                        }
+                        else
+                        {
+                            tivxCheckStatus(&status, tivxMemBufferUnmap((void*)(uintptr_t)mem_ptr->host_ptr,
+                                obj_desc->mem_size[plane_idx], (vx_enum)TIVX_MEM_EXTERNAL_SHARED,
+                                (vx_enum)VX_WRITE_ONLY));
+                        }
                     }
                 }
             }

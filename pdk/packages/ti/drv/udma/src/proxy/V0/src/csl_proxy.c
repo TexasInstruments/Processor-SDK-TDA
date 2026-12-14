@@ -159,10 +159,10 @@ uintptr_t CSL_proxyGetDataAddr( const CSL_ProxyCfg *pProxyCfg, uint32_t targetNu
     return dataAddr;
 }
 
-void CSL_proxyAccessTarget( CSL_ProxyCfg *pProxyCfg, uint32_t targetNum, uint32_t threadNum, uint8_t *pData, uint32_t numBytes, CSL_ProxyMemAccessCbFxnPtr fpMemAccess )
+void CSL_proxyAccessTarget( CSL_ProxyCfg *pProxyCfg, uint32_t targetNum, uint32_t threadNum, uint8_t *pData, uint32_t numBytes, CSL_ProxyMemAccessCbFxnPtr fpMemAccessPtr )
 {
     uintptr_t proxyDataAddr;
 
     proxyDataAddr = CSL_proxyGetDataAddr( pProxyCfg, targetNum, threadNum, numBytes );
-    fpMemAccess( proxyDataAddr, pData, 1, numBytes );
+    fpMemAccessPtr( proxyDataAddr, pData, 1, numBytes );
 }

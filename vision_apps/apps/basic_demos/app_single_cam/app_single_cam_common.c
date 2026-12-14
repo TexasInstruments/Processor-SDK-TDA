@@ -98,9 +98,16 @@ void app_set_cfg_default(AppObj *obj)
     obj->sensor_name = default_sensor_name;
     obj->cam_dcc_id = default_sensor_id;
     obj->selectedCam = 0;
-#ifdef VPAC3
-    obj->vpac3_dual_fcp_enable = 0;
+#if defined(VPAC3) || defined(VPAC3L) || defined(VPAC4)
+    obj->cac_enable = 0;
 #endif
+#if defined(VPAC3) || defined(VPAC4)
+    obj->dual_fcp_enable = 1U;
+#endif
+#ifdef VPAC4
+    obj->mv_display_enable = 0U;
+#endif
+
 }
 
 vx_int32 write_aewb_output(FILE * fp, tivx_ae_awb_params_t * aewb_result)
@@ -479,13 +486,18 @@ vx_int32 write_output_image_raw(char * file_name, tivx_raw_image raw_image)
     return num_bytes_written_to_file;
 }
 
-vx_int32 write_h3a_image(char * file_name, vx_user_data_object out_h3a)
+vx_int32 write_stats_output(char * file_name, vx_user_data_object out_stats)
 {
     FILE * fp = fopen(file_name, "wb");
-    tivx_h3a_data_t *h3a_data = NULL;
-    vx_map_id h3a_buf_map_id;
-    vx_uint8 *h3a_payload = NULL;
-    vx_uint32 h3a_size = 0;
+#ifndef VPAC4
+    tivx_h3a_data_t *stats_data = NULL;
+#else
+    tivx_imstats_data_t *stats_data = NULL;
+#endif
+    vx_map_id stats_buf_map_id;
+    vx_uint8 *stats_payload = NULL;
+    vx_uint32 stats_size = 0;
+    vx_uint32 write_size = 0;
     if(!fp)
     {
         APP_PRINTF("Unable to open file %s\n", file_name);
@@ -493,24 +505,33 @@ vx_int32 write_h3a_image(char * file_name, vx_user_data_object out_h3a)
     }
 
     vxMapUserDataObject(
-            out_h3a,
+            out_stats,
             0,
+#ifndef VPAC4
             sizeof(tivx_h3a_data_t),
-            &h3a_buf_map_id,
-            (void **)&h3a_data,
+#else
+            sizeof(tivx_imstats_data_t),
+#endif
+            &stats_buf_map_id,
+            (void **)&stats_data,
             VX_READ_ONLY,
             VX_MEMORY_TYPE_HOST,
             0
         );
 
-    h3a_payload = h3a_data->data;// + 12; /*C model 12-byte header*/
-    h3a_size = fwrite(h3a_payload, 1, TIVX_VPAC_VISS_MAX_H3A_STAT_NUMBYTES, fp);
-    APP_PRINTF("%d bytes saved from H3A output buffer \n", h3a_size);
+    stats_payload = stats_data->data;
+#ifndef VPAC4
+    write_size = TIVX_VPAC_VISS_MAX_H3A_STAT_NUMBYTES;
+#else 
+    write_size = stats_data->size;
+#endif
+    stats_size = fwrite(stats_payload, 1, write_size, fp);
+    APP_PRINTF("%d bytes saved from stats output buffer \n", stats_size);
     fflush(fp);
     fclose(fp);
-    vxUnmapUserDataObject(out_h3a, h3a_buf_map_id);
+    vxUnmapUserDataObject(out_stats, stats_buf_map_id);
 
-    return h3a_size;
+    return stats_size;
 }
 
 vx_status app_create_ldc(AppObj *obj, vx_image ldc_in_image)
@@ -762,6 +783,32 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
     int32_t dcc_buff_size = 0;
     int32_t dcc_buff_size_driver;
 
+/* Enable ae_awb_result configuration as it is needed to test out some VISS4 modules*/
+#ifdef VPAC4
+    {
+        tivx_ae_awb_params_t ae_awb_params;
+        uint32_t i;
+
+        tivx_ae_awb_params_init(&ae_awb_params);
+        ae_awb_params.ae_valid = 1;
+        ae_awb_params.awb_valid = 1;
+        ae_awb_params.exposure_time = 16666;
+        ae_awb_params.analog_gain = 20;
+        ae_awb_params.color_temperature = 3000;
+        for (i = 0; i < 4; i++)
+        {
+            ae_awb_params.wb_gains[i] = 4096;
+            ae_awb_params.wb_offsets[i] = 0;
+        }
+
+        obj->ae_awb_params = ae_awb_params;
+        obj->ae_awb_result = vxCreateUserDataObject(obj->context,
+                                "tivx_ae_awb_params_t",
+                                sizeof(tivx_ae_awb_params_t),
+                                &obj->ae_awb_params);
+    }
+#endif
+
 #ifdef x86_64
     int32_t dcc_buff_size_fs;
 #endif
@@ -784,9 +831,10 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
     obj->y12 = NULL;
     obj->uv12_c1 = NULL;
 
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* YUV8 output from dual CC for HV and MV */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+
+    if (obj->dual_fcp_enable == 1U)
     {
         obj->y12 = vxCreateImage(obj->context, image_width, image_height, VX_DF_IMAGE_NV12);
         obj->uv12_c1 = NULL;
@@ -800,18 +848,32 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
     tivx_vpac_viss_params_init(&obj->viss_params);
     obj->viss_params.sensor_dcc_id = obj->cam_dcc_id;
     printf("app_create_viss : sensor_dcc_id = %d \n", obj->viss_params.sensor_dcc_id);
+#ifndef VPAC4
     obj->viss_params.fcp[0].ee_mode = 0;
+#else
+    obj->viss_params.fcp[0].ee_mode = 2;
+#endif
     obj->viss_params.fcp[0].mux_output0 = 0;
     obj->viss_params.fcp[0].mux_output1 = 0;
     obj->viss_params.fcp[0].mux_output2 = 4;
     obj->viss_params.fcp[0].mux_output3 = 0;
     obj->viss_params.fcp[0].mux_output4 = 3;
+#if !defined(VPAC4)
     obj->viss_params.h3a_in = 3;
     obj->viss_params.h3a_aewb_af_mode = 0;
+#else
+    obj->viss_params.imstats_mux_in_sel = 3;
+    obj->viss_params.enable_imstats_aewb = 1;
+    obj->viss_params.enable_imstats_rh = 1;
+    obj->viss_params.imstats_rh_roi_tlc[0] = 0;
+    obj->viss_params.imstats_rh_roi_tlc[1] = 0;
+    obj->viss_params.imstats_rh_roi_brc[0] = image_height;
+    obj->viss_params.imstats_rh_roi_brc[1] = image_width;
+#endif
     obj->viss_params.channel_id = obj->selectedCam;
     obj->viss_params.fcp[0].chroma_mode = 0;
 
-#if defined(VPAC3) || defined(VPAC3L)
+#if defined(VPAC3) || defined(VPAC3L) || defined(VPAC4)
     if(obj->cac_enable == 1U)
     {
         obj->viss_params.bypass_cac = 0;  /* CAC on */
@@ -822,9 +884,9 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
     }
 #endif
 
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* turn on dual FCP, and NV12 output */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+    if (obj->dual_fcp_enable == 1U)
     {
         obj->viss_params.fcp1_config = 1; /* RAWFE --> FCP1 */
 
@@ -832,15 +894,25 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
         obj->viss_params.fcp[0].mux_output0 = 0;
         obj->viss_params.fcp[0].mux_output1 = 0;
         obj->viss_params.fcp[0].mux_output2 = TIVX_VPAC_VISS_MUX2_NV12;
+#ifndef VPAC4
         obj->viss_params.fcp[0].mux_output3 = TIVX_VPAC_VISS_MUX2_NV12;
         obj->viss_params.fcp[0].mux_output4 = 0;
+#else 
+        obj->viss_params.fcp[0].mux_output3 = 0;
+        obj->viss_params.fcp[0].mux_output4 = 3;
+#endif
 
         /* MV pipeline 8bit YUV output on output2 and output3 */
         obj->viss_params.fcp[1].mux_output0 = 0;
         obj->viss_params.fcp[1].mux_output1 = 0;
         obj->viss_params.fcp[1].mux_output2 = TIVX_VPAC_VISS_MUX2_NV12;
+#ifndef VPAC4
         obj->viss_params.fcp[1].mux_output3 = TIVX_VPAC_VISS_MUX2_NV12;
         obj->viss_params.fcp[1].mux_output4 = 0;
+#else
+        obj->viss_params.fcp[1].mux_output3 = 0;
+        obj->viss_params.fcp[1].mux_output4 = 3;
+#endif
 
         /* Mapping for FCP output to select FCP1 or FCP2 for the output muxes */
         obj->viss_params.output_fcp_mapping[0] = TIVX_VPAC_VISS_MAP_FCP_OUTPUT(TIVX_VPAC_VISS_FCP0,TIVX_VPAC_VISS_FCP_OUT2);
@@ -849,8 +921,15 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
         obj->viss_params.output_fcp_mapping[3] = TIVX_VPAC_VISS_MAP_FCP_OUTPUT(TIVX_VPAC_VISS_FCP1,TIVX_VPAC_VISS_FCP_OUT3);
         obj->viss_params.output_fcp_mapping[4] = 0;
 
+#ifdef VPAC4
+        obj->viss_params.fcp[1].ee_mode = 8;
+#else
         obj->viss_params.fcp[1].ee_mode = 0;
+#endif
         obj->viss_params.fcp[1].chroma_mode = 0;
+#ifdef VPAC4
+        obj->viss_params.enable_fcp1_pwla_lut = 1;
+#endif
     }
 #endif
 
@@ -858,23 +937,47 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
 
     if(sensor_wdr_enabled == 1)
     {
+#if !defined (VPAC4)
         obj->viss_params.bypass_glbce = 0;
+#else
+        obj->viss_params.bypass_tmo = 0;
+#endif
     }else
     {
+#if !defined(VPAC4)
         obj->viss_params.bypass_glbce = 1;
+#else
+        obj->viss_params.bypass_tmo = 1;
+#endif
     }
+
     obj->viss_params.bypass_nsf4 = 0;
+    
+#ifdef VPAC4
+    /* PCID (RGBIr) test configuration */
+    obj->viss_params.bypass_pcid = 1;
+    obj->viss_params.enable_ir_op = 0;
+    obj->viss_params.enable_bayer_op = 0;
+#endif
+
     obj->configuration = vxCreateUserDataObject(obj->context, "tivx_vpac_viss_params_t", sizeof(tivx_vpac_viss_params_t), &obj->viss_params);
 
-    /* Create h3a_aew_af output buffer (uninitialized) */
+    /* Create stats_output output buffer (uninitialized) */
+#ifdef VPAC4
+    if (obj->viss_params.enable_imstats_aewb || obj->viss_params.enable_imstats_rh)
+#endif
     {
         uint32_t buf_id;
         for (buf_id = 0; buf_id < obj->num_cap_buf; buf_id++)
         {
-            obj->h3a_aew_af_frames[buf_id] = vxCreateUserDataObject(obj->context, "tivx_h3a_data_t", sizeof(tivx_h3a_data_t), NULL);
+#ifdef VPAC4
+            obj->stats_output_frames[buf_id] = vxCreateUserDataObject(obj->context, "tivx_imstats_data_t", sizeof(tivx_imstats_data_t), NULL);
+#else
+            obj->stats_output_frames[buf_id] = vxCreateUserDataObject(obj->context, "tivx_h3a_data_t", sizeof(tivx_h3a_data_t), NULL);
+#endif
         }
     }
-    obj->h3a_aew_af = obj->h3a_aew_af_frames[0];
+    obj->stats_output = obj->stats_output_frames[0];
 
     if(sensor_dcc_enabled)
     {
@@ -952,11 +1055,12 @@ vx_status app_create_viss(AppObj *obj, uint32_t sensor_wdr_mode)
     obj->node_viss = tivxVpacVissNode(
                                 obj->graph,
                                 obj->configuration,
-                                NULL,
+                                obj->ae_awb_result,
                                 obj->dcc_param_viss,
                                 obj->raw, obj->y12, NULL,
                                 obj->y8_r8_c2, NULL, NULL,
-                                obj->h3a_aew_af, NULL, NULL, NULL
+                                obj->stats_output,
+                                NULL, NULL, NULL
             );
 
     vxSetReferenceName((vx_reference)obj->node_viss, "VISS_Processing");
@@ -1036,20 +1140,30 @@ vx_status app_delete_viss(AppObj *obj)
         APP_PRINTF("releasing VISS DCC Data Object\n");
         status |= vxReleaseUserDataObject(&obj->dcc_param_viss);
     }
+    
+    if(obj->ae_awb_result)
+    {
+        APP_PRINTF("releasing ae_awb_result\n");
+        vxReleaseUserDataObject(&obj->ae_awb_result);
+    }
 
     for(buf_id=0; buf_id<obj->num_cap_buf; buf_id++)
     {
-      if(NULL != obj->h3a_aew_af_frames[buf_id])
+      if(NULL != obj->stats_output_frames[buf_id])
       {
-        APP_PRINTF("releasing h3a_aew_af_frames[%d]\n", buf_id);
-        status |= vxReleaseUserDataObject(&(obj->h3a_aew_af_frames[buf_id]));
+        APP_PRINTF("releasing stats_output_frames[%d]\n", buf_id);
+        status |= vxReleaseUserDataObject(&(obj->stats_output_frames[buf_id]));
       }
     }
-    obj->h3a_aew_af = NULL;
+
+    obj->stats_output = NULL;
 
     return status;
 }
 
+/* AEWB node creation is guarded for VPAC4 and will be reverted
+ * once AEWB is enabled (ISS-1901). */
+#ifndef VPAC4
 vx_status app_create_aewb(AppObj *obj, uint32_t sensor_wdr_mode)
 {
     vx_status status = VX_SUCCESS;
@@ -1160,7 +1274,7 @@ vx_status app_create_aewb(AppObj *obj, uint32_t sensor_wdr_mode)
     obj->node_aewb = tivxAewbNode(obj->graph,
                                       obj->aewb_config,
                                       obj->histogram,
-                                      obj->h3a_aew_af,
+                                      obj->stats_output,
                                       NULL,
                                       obj->ae_awb_result,
                                       obj->dcc_param_2a);
@@ -1218,3 +1332,4 @@ vx_status app_delete_aewb(AppObj *obj)
 
     return status;
 }
+#endif

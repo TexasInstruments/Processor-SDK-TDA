@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2017-2020, Texas Instruments Incorporated
+ * Copyright (c) 2017-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -84,6 +84,7 @@ const Ipc_ResourceTable ti_ipc_remoteproc_ResourceTable __attribute__ ((section 
     {
         offsetof(Ipc_ResourceTable, rpmsg_vdev),
         offsetof(Ipc_ResourceTable, trace),
+        offsetof(Ipc_ResourceTable, features)
     },
 
     /* rpmsg vdev entry */
@@ -151,6 +152,21 @@ const Ipc_ResourceTable ti_ipc_remoteproc_ResourceTable __attribute__ ((section 
         (TRACE_INTS_VER1 | TYPE_TRACE), TRACEBUFADDR, IPC_TRACE_BUFFER_MAX_SIZE, 0, "trace:r5f0",
 #else
         (TRACE_INTS_VER0 | TYPE_TRACE), TRACEBUFADDR, IPC_TRACE_BUFFER_MAX_SIZE, 0, "trace:r5f0",
+#endif
+    },
+    /* vendor features entry */
+    {
+        IPC_TI_FW_FEATS,
+        sizeof(Ipc_FWFeats), /* len: byte size of FWFeats struct */
+        IPC_TI_RSC_MAGIC,
+#if defined (BUILD_MCU1_0) /* DM core is always on and doesn't mark GS support so linux never powers it down */
+        (TI_MCU_ALWAYS_ON ),
+#else
+    #if defined (SOC_J721E) /* LPM is not supported on j721e */
+        (TI_MCU_GS_SUPPORT),
+    #else
+        (TI_MCU_GS_SUPPORT | TI_MCU_LPM_SUPPORT),
+    #endif
 #endif
     },
 };

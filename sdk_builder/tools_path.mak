@@ -37,10 +37,12 @@ TIOVX_PATH ?= $(PSDK_PATH)/tiovx
 
 ifeq ($(SOC), j721e)
     VPAC_C_MODELS_PATH ?= $(PSDK_PATH)/vhwa_c_models/vpac1
-else ifeq ($(SOC), $(filter $(SOC), j721s2 j784s4 j742s2 tda54))
+else ifeq ($(SOC), $(filter $(SOC), j721s2 j784s4 j742s2))
     VPAC_C_MODELS_PATH ?= $(PSDK_PATH)/vhwa_c_models/vpac3
 else ifeq ($(SOC), $(filter $(SOC), am62a j722s))
     VPAC_C_MODELS_PATH ?= $(PSDK_PATH)/vhwa_c_models/vpac3l
+else ifeq ($(SOC), tda54)
+    VPAC_C_MODELS_PATH ?= $(PSDK_PATH)/vhwa_c_models/vpac4
 endif
 ifeq ($(SOC), $(filter $(SOC), j721e j721s2 j784s4 j742s2 j722s tda54))
     DMPAC_C_MODELS_PATH ?= $(PSDK_PATH)/vhwa_c_models/dmpac

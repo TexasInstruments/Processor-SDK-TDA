@@ -3,7 +3,11 @@ ifeq ($(SOC),$(filter $(SOC), tda2xx tda2px dra75x tda2ex dra72x am571x am572x t
 PACKAGE_SRCS_COMMON += cslr_timer.h csl_timer.h src/ip/timer/src_files_timer.mk src/ip/timer/V1
 SRCDIR += src/ip/timer/V1/priv
 INCDIR += . src/ip/timer/V1
-SRCS_COMMON += timer.c
+ifeq ($(SOC),$(filter $(SOC), j7200 j721e j721s2 j784s4 j742s2))
+	SRCS_COMMON += timer.c timer_asil.c
+else
+	SRCS_COMMON += timer.c
+endif
 endif
 
 ifeq ($(SOC),$(filter $(SOC), am335x am437x))

@@ -229,6 +229,12 @@ VX_API_ENTRY vx_matrix VX_API_CALL vxCreateMatrixFromPattern(
                         tivxMemHost2SharedPtr(
                             obj_desc->mem_ptr.host_ptr,
                             (vx_enum)TIVX_MEM_EXTERNAL_SHARED);
+
+                    if(obj_desc->mem_ptr.shared_ptr == (uint64_t)0)
+                    {
+                        VX_PRINT(VX_ZONE_ERROR, "could not translate host pointer to shared pointer\n");
+                        status = (vx_status)VX_ERROR_NO_MEMORY;
+                    }
                 }
             }
         }

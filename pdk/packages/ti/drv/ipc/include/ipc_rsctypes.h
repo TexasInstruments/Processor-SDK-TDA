@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011-2020, Texas Instruments Incorporated
+ * Copyright (c) 2011-2026, Texas Instruments Incorporated
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -107,15 +107,24 @@ extern "C" {
 /** \brief Macro to specify memory needs to be dynamically allocated */
 #define FW_RSC_ADDR_ANY (~0)
 
-/** \brief Number of e ntries */
-#define NUM_ENTRIES      2
+/** \brief Number of entries */
+#define NUM_ENTRIES      3
 
 /** \brief Name Length */
 #define NAME_LEN         32
 
+/** \brief TI CUSTOM FW type */
+#define IPC_TI_FW_FEATS        (0xFE)
+
+#define IPC_TI_RSC_MAGIC		((uint32_t)'t' << 24 |  (uint32_t)'i' << 16 |  \
+				            (uint32_t)'t' << 8  | (uint32_t)'i')
 
 #define TRACE_INTS_VER0        (0 << 16)
 #define TRACE_INTS_VER1        (1 << 16)
+
+#define TI_MCU_ALWAYS_ON      (1 << 0)
+#define TI_MCU_GS_SUPPORT     (1 << 1)
+#define TI_MCU_LPM_SUPPORT    (1 << 2)
 
 /* ========================================================================== */
 /*                         Structure Declarations                             */
@@ -160,6 +169,22 @@ typedef struct
     uint8_t   name[NAME_LEN];
     /**<  Name of the trace */
 }Ipc_Trace;
+
+
+/**
+ * \brief TI specific resource table struct to share supported features
+ */
+typedef struct
+{
+    uint32_t  type;
+    /**< VENDOR specific type */
+    uint32_t  len;
+    /**< length of the structure */
+    uint32_t  magic_num;
+    /**< magic number for verification */
+    uint32_t  features;
+    /**< Supported features */
+} Ipc_FWFeats;
 
 /**
  * \brief Resource Table Device VRing Structure
@@ -241,6 +266,8 @@ typedef struct
     Ipc_Trace     trace;
     /**< Trace used by remote proc  */
 
+    Ipc_FWFeats features;
+    /**< Feature flag entry */
 }Ipc_ResourceTable;
 
 

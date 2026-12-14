@@ -196,26 +196,4 @@ obj/j722s/ti-arm-clang/release/mcu-r5f/enet-cpsw//enet_udma_priv.obj: \
   /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/kernel/dpl/ClockP.h \
   /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/src/dma/udma/enet_udma_memcfg.h \
   /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/src/dma/udma/enet_udma_defines.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/enet_appmemutils.c \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/enet.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_timesync.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_tas.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_phy.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_appmemutils.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_appmemutils_cfg.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_apputils.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/per/cpsw.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/mod/cpsw_cpts.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/mod/cpsw_hostport.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_hostport.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/mod/cpsw_macport.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/mod/mdio.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_mdio.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/mod/cpsw_stats.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/include/core/enet_mod_stats.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_ethutils.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_ioctlutils.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_apputils_k3.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_udmautils.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/drivers/soc.h \
-  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/drivers/soc/j722s/soc.h
+  /home/dockeruser/psdk_installer_build_top_workarea/scratch_workarea/staging_area/mcu_plus_sdk/source/networking/enet/core/utils/include/enet_appmemutils.h

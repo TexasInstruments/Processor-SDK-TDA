@@ -124,7 +124,7 @@ static void app_update_debug_cache_and_dump(AppObj *obj,
                                              tivx_raw_image raw_ref,
                                              vx_image cap_yuv_ref,
                                              vx_image y8_r8_c2_ref,
-                                             vx_user_data_object h3a_ref,
+                                             vx_user_data_object stats_ref,
                                              vx_image scaler_out_ref,
                                              vx_image ldc_out_ref);
 #endif //_APP_DEBUG_
@@ -920,10 +920,35 @@ vx_status app_init(AppObj *obj)
             ch = getchar();
         }
 
-        obj->vpac3_dual_fcp_enable = ch - '0';
+        obj->dual_fcp_enable = ch - '0';
         #endif
 
         #if defined(VPAC3) || defined(VPAC3L)
+        /* Selection for CAC enable */
+        ch = 0xFF;
+        fflush (stdin);
+        while ((ch != '0') && (ch != '1'))
+        {
+            fflush (stdin);
+            printf ("CAC Selection Yes(1)/No(0) : ");
+            ch = getchar();
+        }
+
+        obj->cac_enable = ch - '0';
+        #endif
+        #else
+        #ifdef VPAC4
+        /* Selection for MV enable */
+        ch = 0xFF;
+        fflush (stdin);
+        while ((ch != '0') && (ch != '1'))
+        {
+            fflush (stdin);
+            printf ("Dual FCP enable for MV Selection Yes(1)/No(0) : ");
+            ch = getchar();
+        }
+        obj->dual_fcp_enable = ch - '0';
+
         /* Selection for CAC enable */
         ch = 0xFF;
         fflush (stdin);
@@ -977,9 +1002,14 @@ vx_status app_init(AppObj *obj)
     obj->display_params.posX = 0;
     obj->display_params.posY = 0;
 
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* YUV8 output from dual CC for HV and MV */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+
+    if (obj->dual_fcp_enable == 1U 
+#ifdef VPAC4 
+        && obj->mv_display_enable == 1U
+#endif
+    )
     {
         /* Display Modification for HV*/
         obj->display_params.outWidth = 960;
@@ -1058,8 +1088,8 @@ vx_status app_create_graph(AppObj *obj)
     obj->uv8_g8_c3 = NULL;
     obj->s8_b8_c4 = NULL;
     obj->histogram = NULL;
-    obj->h3a_aew_af = NULL;
-#ifdef VPAC3
+    obj->stats_output = NULL;
+#if defined(VPAC3) || defined(VPAC4)
     obj->display_image = NULL;
     obj->display_image_MV = NULL;
 #endif
@@ -1081,7 +1111,7 @@ vx_status app_create_graph(AppObj *obj)
 
     vx_bool yuv_cam_input = vx_false_e;
     vx_image viss_out_image = NULL;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     vx_image viss_out_image_MV = NULL;
 #endif
     vx_image ldc_in_image = NULL;
@@ -1101,7 +1131,8 @@ vx_status app_create_graph(AppObj *obj)
         params_list_depth++;
     }
     /* Fixed-size to avoid VLA; 6 covers all combinations (capture/raw +
-     * AM62A scaler + test_mode display + y8_r8_c2 + h3a_aew_af + ldc_out).
+     * AM62A scaler + test_mode display + y8_r8_c2 + stats_output
+     * + ldc_out).
      * params_list_depth is recomputed below from the actual number of
      * parameters registered (graph_parameter_num), so this initial value
      * is unused once _APP_DEBUG_ adds the 3 extra debug parameters.      */
@@ -1295,9 +1326,10 @@ Sensor driver does not support metadata yet.
          * entirely to avoid running it against canned frames for no
          * functional benefit. */
         viss_out_image = obj->y8_r8_c2;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
         /* Populate viss_out_image with image created */
-        if (obj->vpac3_dual_fcp_enable == 1U)
+
+        if (obj->dual_fcp_enable == 1U)
         {
             viss_out_image_MV = obj->y12;
         }
@@ -1441,16 +1473,21 @@ Sensor driver does not support metadata yet.
                 return -1;
             }
 
+    /* AEWB node creation is guarded for VPAC4 and will be reverted
+     * once AEWB is enabled (ISS-1901). */
+#ifndef VPAC4
             status = app_create_aewb(obj, sensor_wdr_enabled);
             if(VX_SUCCESS != status)
             {
                 printf("app_create_aewb failed \n");
                 return -1;
             }
+#endif
             viss_out_image = obj->y8_r8_c2;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
         /* Populate viss_out_image with image created */
-        if (obj->vpac3_dual_fcp_enable == 1U)
+
+        if (obj->dual_fcp_enable == 1U)
         {
             viss_out_image_MV = obj->y12;
         }
@@ -1517,9 +1554,14 @@ Sensor driver does not support metadata yet.
             }
 #endif
             obj->display_params.outHeight = scaler_out_h;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
         /* HV display scaler height modification */
-        if (obj->vpac3_dual_fcp_enable == 1U)
+
+        if (obj->dual_fcp_enable == 1U
+#ifdef VPAC4 
+            && obj->mv_display_enable == 1U
+#endif
+        )
         {
             obj->display_params.outHeight = (scaler_out_h)*2;
         }
@@ -1590,9 +1632,13 @@ Sensor driver does not support metadata yet.
                 status = vxSetNodeTarget(obj->scalerNode, VX_TARGET_STRING, TIVX_TARGET_VPAC_MSC1);
             }
             obj->display_params.outHeight = scaler_out_h;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
             /* HV display scaler height modification */
-            if (obj->vpac3_dual_fcp_enable == 1U)
+            if (obj->dual_fcp_enable == 1U
+#ifdef VPAC4 
+                && obj->mv_display_enable == 1U
+#endif
+            )
             {
                 obj->display_params.outHeight = (scaler_out_h)*2;
             }
@@ -1605,9 +1651,10 @@ Sensor driver does not support metadata yet.
             obj->display_image = ldc_in_image;
         }
     }
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
             /* Populate Display image MV with viss_out_image_MV */
-            if (obj->vpac3_dual_fcp_enable == 1U)
+
+            if (obj->dual_fcp_enable == 1U)
             {
                 obj->display_image_MV = viss_out_image_MV;
             }
@@ -1622,9 +1669,10 @@ Sensor driver does not support metadata yet.
     {
         obj->display_params.posX = (1920U - obj->display_params.outWidth)/2;
         obj->display_params.posY = (1080U - obj->display_params.outHeight)/2;
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
         /* HV position modification for MV display */
-        if (obj->vpac3_dual_fcp_enable == 1U)
+
+        if (obj->dual_fcp_enable == 1U)
         {
             obj->display_params.posX = 0U;
             obj->display_params.posY = 0U;
@@ -1637,9 +1685,16 @@ Sensor driver does not support metadata yet.
     }
 
 #if !(defined(SOC_AM62A))
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Check if display_image_MV is not NULL and create display node */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+
+    /* TEMP: VDK does not support a second display, so skip creating the MV
+     * display node when mv_display_enable=0. */
+    if (obj->dual_fcp_enable == 1U
+#ifdef VPAC4 
+        && obj->mv_display_enable == 1U
+#endif
+    )
     {
         if(NULL == obj->display_image_MV)
         {
@@ -1661,9 +1716,13 @@ Sensor driver does not support metadata yet.
         status = vxSetNodeTarget(obj->displayNode, VX_TARGET_STRING, TIVX_TARGET_DISPLAY1);
         APP_PRINTF("Display Set Target done\n");
     }
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Check status of MV node creation */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+    if (obj->dual_fcp_enable == 1U
+#ifdef VPAC4 
+        && obj->mv_display_enable == 1U
+#endif
+    )
     {
         if(status == VX_SUCCESS)
         {
@@ -1735,18 +1794,18 @@ Sensor driver does not support metadata yet.
             obj->y8_r8_c2_graph_param_idx = graph_parameter_num;
             graph_parameter_num++;
 
-            /* h3a_aew_af: VISS h3a_output @ node index 9 */
             add_graph_parameter_by_node_index(obj->graph, obj->node_viss, 9);
             graph_parameters_queue_params_list[graph_parameter_num].graph_parameter_index = graph_parameter_num;
             graph_parameters_queue_params_list[graph_parameter_num].refs_list_size = obj->num_cap_buf;
-            graph_parameters_queue_params_list[graph_parameter_num].refs_list = (vx_reference*)&(obj->h3a_aew_af_frames[0]);
-            obj->h3a_aew_af_graph_param_idx = graph_parameter_num;
+            graph_parameters_queue_params_list[graph_parameter_num].refs_list = (vx_reference*)&(obj->stats_output_frames[0]);
+            obj->stats_output_graph_param_idx = graph_parameter_num;
             graph_parameter_num++;
         }
         else
         {
             obj->y8_r8_c2_graph_param_idx = -1;
-            obj->h3a_aew_af_graph_param_idx = -1;
+            obj->stats_output_graph_param_idx = -1;
+
         }
 
         if (obj->ldc_enable)
@@ -1894,9 +1953,10 @@ vx_status app_delete_graph(AppObj *obj)
         APP_PRINTF("releasing displayNode\n");
         status |= vxReleaseNode(&obj->displayNode);
     }
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Releasing MV display node */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+
+    if (obj->dual_fcp_enable == 1U)
     {
         if(NULL != obj->displayNode_MV)
         {
@@ -2005,13 +2065,13 @@ vx_status app_delete_graph(AppObj *obj)
 
     for(buf_id=0; buf_id<obj->num_cap_buf; buf_id++)
     {
-        if(NULL != obj->h3a_aew_af_frames[buf_id])
+        if(NULL != obj->stats_output_frames[buf_id])
         {
-            APP_PRINTF("releasing h3a_aew_af_frames[%d]\n", buf_id);
-            status |= vxReleaseUserDataObject(&(obj->h3a_aew_af_frames[buf_id]));
+            APP_PRINTF("releasing stats_output_frames[%d]\n", buf_id);
+            status |= vxReleaseUserDataObject(&(obj->stats_output_frames[buf_id]));
         }
     }
-    obj->h3a_aew_af = NULL;
+    obj->stats_output = NULL;
 
     if(NULL != obj->aewb_config)
     {
@@ -2030,9 +2090,10 @@ vx_status app_delete_graph(AppObj *obj)
         APP_PRINTF("releasing Display Param Data Object\n");
         status |= vxReleaseUserDataObject(&obj->display_param_obj);
     }
-#ifdef VPAC3
+#if defined(VPAC3) || defined(VPAC4)
     /* Releasing MV params object */
-    if (obj->vpac3_dual_fcp_enable == 1U)
+
+    if (obj->dual_fcp_enable == 1U)
     {
         if(NULL != obj->display_param_MV_obj)
         {
@@ -2236,11 +2297,13 @@ static vx_status app_run_graph_file_read(AppObj *obj)
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&(obj->y8_r8_c2_frames[buf_id]), 1);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&(obj->h3a_aew_af_frames[buf_id]), 1);
+            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&(obj->stats_output_frames[buf_id]), 1);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2264,7 +2327,7 @@ static vx_status app_run_graph_file_read(AppObj *obj)
     {
 #ifdef _APP_DEBUG_
         vx_image out_y8_r8_c2 = NULL;
-        vx_user_data_object out_h3a = NULL;
+        vx_user_data_object out_stats = NULL;
         vx_image out_ldc = NULL;
         uint32_t num_refs_debug;
 #endif
@@ -2281,11 +2344,13 @@ static vx_status app_run_graph_file_read(AppObj *obj)
             status = vxGraphParameterDequeueDoneRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&out_y8_r8_c2, 1, &num_refs_debug);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterDequeueDoneRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&out_h3a, 1, &num_refs_debug);
+            status = vxGraphParameterDequeueDoneRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&out_stats, 1, &num_refs_debug);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterDequeueDoneRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2295,8 +2360,25 @@ static vx_status app_run_graph_file_read(AppObj *obj)
         if (status == VX_SUCCESS)
         {
             app_update_debug_cache_and_dump(obj, vx_false_e, out_raw_frame, NULL,
-                            out_y8_r8_c2, out_h3a, NULL,
+                            out_y8_r8_c2, out_stats, NULL,
                             obj->ldc_enable ? out_ldc : NULL);
+        }
+#endif
+
+        /* obj->y12 dump */
+#ifdef VPAC4
+        if (obj->dual_fcp_enable == 1U &&(status == VX_SUCCESS) && (NULL != obj->y12))
+        {
+            char y12_dump_fname[APP_MAX_FILE_PATH];
+            snprintf(y12_dump_fname, APP_MAX_FILE_PATH, "%s/img_hv_nv12_%04d.yuv",
+                     obj->file_read_dir, frame_counter);
+            FILE *y12_fp = fopen(y12_dump_fname, "wb");
+            if (NULL != y12_fp)
+            {
+                write_output_image_fp(y12_fp, obj->y12);
+                fclose(y12_fp);
+                printf("Dumped obj->y12 (HV) to %s\n", y12_dump_fname);
+            }
         }
 #endif
 
@@ -2329,11 +2411,13 @@ static vx_status app_run_graph_file_read(AppObj *obj)
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&out_y8_r8_c2, 1);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&out_h3a, 1);
+            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&out_stats, 1);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2420,11 +2504,13 @@ vx_status app_run_graph(AppObj *obj)
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&(obj->y8_r8_c2_frames[buf_id]), 1);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&(obj->h3a_aew_af_frames[buf_id]), 1);
+            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&(obj->stats_output_frames[buf_id]), 1);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2484,7 +2570,7 @@ vx_status app_run_graph(AppObj *obj)
 #endif
 #ifdef _APP_DEBUG_
         vx_image out_y8_r8_c2 = NULL;
-        vx_user_data_object out_h3a = NULL;
+        vx_user_data_object out_stats = NULL;
         vx_image out_ldc = NULL;
         uint32_t num_refs_debug;
 #endif
@@ -2535,11 +2621,13 @@ vx_status app_run_graph(AppObj *obj)
             status = vxGraphParameterDequeueDoneRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&out_y8_r8_c2, 1, &num_refs_debug);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterDequeueDoneRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&out_h3a, 1, &num_refs_debug);
+            status = vxGraphParameterDequeueDoneRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&out_stats, 1, &num_refs_debug);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterDequeueDoneRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2557,7 +2645,7 @@ vx_status app_run_graph(AppObj *obj)
             {
                 tivx_raw_image cap_raw = (tivx_raw_image)vxGetObjectArrayItem(out_capture_frames, 0);
                 app_update_debug_cache_and_dump(obj, vx_false_e, cap_raw, NULL,
-                                out_y8_r8_c2, out_h3a, debug_scaler_ref,
+                                out_y8_r8_c2, out_stats, debug_scaler_ref,
                                 obj->ldc_enable ? out_ldc : NULL);
                 tivxReleaseRawImage(&cap_raw);
             }
@@ -2600,11 +2688,13 @@ vx_status app_run_graph(AppObj *obj)
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->y8_r8_c2_graph_param_idx,
                         (vx_reference*)&out_y8_r8_c2, 1);
         }
-        if((status == VX_SUCCESS) && (obj->h3a_aew_af_graph_param_idx >= 0))
+
+        if((status == VX_SUCCESS) && (obj->stats_output_graph_param_idx >= 0))
         {
-            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->h3a_aew_af_graph_param_idx,
-                        (vx_reference*)&out_h3a, 1);
+            status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->stats_output_graph_param_idx,
+                        (vx_reference*)&out_stats, 1);
         }
+
         if((status == VX_SUCCESS) && (obj->ldc_out_graph_param_idx >= 0))
         {
             status = vxGraphParameterEnqueueReadyRef(obj->graph, obj->ldc_out_graph_param_idx,
@@ -2834,7 +2924,7 @@ int appSingleCamUpdateVpacDcc(AppObj *obj, uint8_t* dcc_buf, uint32_t dcc_buf_si
 #endif
 
 #ifdef _APP_DEBUG_
-/* Writes the RAW/VISS/H3A/LDC/scaler debug images using the specific
+/* Writes the RAW/VISS/stats(H3A/IMSTATS)/LDC/scaler debug images using the specific
  * buffer refs passed in -- never a persistent obj->raw/obj->y8_r8_c2/etc
  * pointer -- so the caller must supply refs that TIOVX has confirmed
  * complete (e.g. this iteration's dequeue result, or the mutex-guarded
@@ -2848,7 +2938,7 @@ static int app_write_debug_images(AppObj *obj,
                                    tivx_raw_image raw_ref,
                                    vx_image cap_yuv_ref,
                                    vx_image y8_r8_c2_ref,
-                                   vx_user_data_object h3a_ref,
+                                   vx_user_data_object stats_ref,
                                    vx_image scaler_out_ref,
                                    vx_image ldc_out_ref)
 {
@@ -2856,7 +2946,7 @@ static int app_write_debug_images(AppObj *obj,
     int file_index = obj->debug_save_file_index;
     char raw_image_fname[MAX_FNAME];
     char yuv_image_fname[MAX_FNAME];
-    char h3a_image_fname[MAX_FNAME];
+    char stats_image_fname[MAX_FNAME];
     char failsafe_test_data_path[3] = "./";
     char * test_data_path = app_get_test_file_path();
 
@@ -2896,13 +2986,16 @@ static int app_write_debug_images(AppObj *obj,
             printf("Error writing to VISS NV12 file \n");
             return VX_FAILURE;
         }
-
-        snprintf(h3a_image_fname, MAX_FNAME, "%s/%s_%04d.bin", test_data_path, "h3a", file_index);
-        printf("H3A file name %s \n", h3a_image_fname);
-        num_bytes_io = write_h3a_image(h3a_image_fname, h3a_ref);
+        
+        if (NULL != stats_ref)
+        {
+            snprintf(stats_image_fname, MAX_FNAME, "%s/%s_%04d.bin", test_data_path, "stats", file_index);
+            printf("stats file name %s \n", stats_image_fname);
+            num_bytes_io = write_stats_output(stats_image_fname, stats_ref);
+        }
         if(num_bytes_io < 0)
         {
-            printf("Error writing to H3A file \n");
+            printf("Error writing to STATS file \n");
             return VX_FAILURE;
         }
 
@@ -2959,7 +3052,7 @@ static void app_update_debug_cache_and_dump(AppObj *obj,
                                              tivx_raw_image raw_ref,
                                              vx_image cap_yuv_ref,
                                              vx_image y8_r8_c2_ref,
-                                             vx_user_data_object h3a_ref,
+                                             vx_user_data_object stats_ref,
                                              vx_image scaler_out_ref,
                                              vx_image ldc_out_ref)
 {
@@ -2968,7 +3061,7 @@ static void app_update_debug_cache_and_dump(AppObj *obj,
     obj->debug_last_raw = raw_ref;
     obj->debug_last_cap_yuv = cap_yuv_ref;
     obj->debug_last_y8_r8_c2 = y8_r8_c2_ref;
-    obj->debug_last_h3a = h3a_ref;
+    obj->debug_last_stats = stats_ref;
     obj->debug_last_scaler_out = scaler_out_ref;
     obj->debug_last_ldc_out = ldc_out_ref;
     obj->debug_last_frame_valid = vx_true_e;
@@ -2976,7 +3069,7 @@ static void app_update_debug_cache_and_dump(AppObj *obj,
     if (obj->save_debug_images_enable)
     {
         (void)app_write_debug_images(obj, is_yuv_cam_input, raw_ref, cap_yuv_ref,
-                        y8_r8_c2_ref, h3a_ref, scaler_out_ref, ldc_out_ref);
+                            y8_r8_c2_ref, stats_ref, scaler_out_ref, ldc_out_ref);
     }
 
     tivxMutexUnlock(obj->debug_last_frame_mutex);
@@ -2986,7 +3079,8 @@ static void app_update_debug_cache_and_dump(AppObj *obj,
  * iss_yuv_save). Reads the "last completed frame" cache that the
  * graph-execution thread publishes once per iteration, under
  * debug_last_frame_mutex, instead of touching obj->raw/obj->y8_r8_c2/
- * obj->h3a_aew_af/obj->ldc_out/obj->cap_frames[0]/obj->scaler_out_img
+ * obj->stats_output/obj->ldc_out/
+ * obj->cap_frames[0]/obj->scaler_out_img
  * directly -- those are racy from any thread other than the graph
  * thread itself (see app_update_debug_cache_and_dump()).                */
 int save_debug_images(AppObj *obj)
@@ -3007,7 +3101,7 @@ int save_debug_images(AppObj *obj)
                     obj->debug_last_raw,
                     obj->debug_last_cap_yuv,
                     obj->debug_last_y8_r8_c2,
-                    obj->debug_last_h3a,
+                    obj->debug_last_stats,
                     obj->scaler_enable ? obj->debug_last_scaler_out : NULL,
                     obj->ldc_enable ? obj->debug_last_ldc_out : NULL);
 

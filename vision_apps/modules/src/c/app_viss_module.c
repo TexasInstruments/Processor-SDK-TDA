@@ -75,6 +75,17 @@ static vx_status configure_viss_params(vx_context context, VISSObj *vissObj, Sen
     vissObj->params.fcp[0].mux_output2      = 4;
     vissObj->params.fcp[0].mux_output3      = 0;
     vissObj->params.fcp[0].mux_output4      = 3;
+
+#if defined (VPAC4)
+    if (strcmp(sensorObj->sensor_name,"OV2312-UB953_LI")==0)
+    {
+        vissObj->params.bypass_pcid = 0;
+        vissObj->params.fcp[0].chroma_mode      = 0;
+        vissObj->params.bypass_nsf4      = 0;
+        vissObj->params.enable_ctx       = 1;
+    }
+#endif
+#if !defined (VPAC4)
     if (strcmp(sensorObj->sensor_name,"OV2312-UB953_LI")==0){
 #if defined (VPAC3L)
         vissObj->params.bypass_pcid = 0;
@@ -95,6 +106,7 @@ static vx_status configure_viss_params(vx_context context, VISSObj *vissObj, Sen
     {
         vissObj->params.bypass_glbce = 1;
     }
+#endif
 
     vissObj->config = vxCreateUserDataObject(context, "tivx_vpac_viss_params_t", sizeof(tivx_vpac_viss_params_t), &vissObj->params);
     status = vxGetStatus((vx_reference)vissObj->config);
@@ -131,11 +143,14 @@ static vx_status configure_viss_params_ir(vx_context context, VISSObj *vissObj, 
     vissObj->params.fcp[0].mux_output2      = 0;
     vissObj->params.fcp[0].mux_output3      = 0;
     vissObj->params.fcp[0].mux_output4      = 3;
+#if !defined (VPAC4)
     vissObj->params.h3a_in           = TIVX_VPAC_VISS_H3A_IN_LSC;
     vissObj->params.h3a_aewb_af_mode = TIVX_VPAC_VISS_H3A_MODE_AEWB;
+#endif
     vissObj->params.fcp[0].chroma_mode      = TIVX_VPAC_VISS_CHROMA_MODE_420;
     vissObj->params.bypass_nsf4      = 0;
     vissObj->params.enable_ctx       = 1;
+#if !defined (VPAC4)
     if(sensorObj->sensor_wdr_enabled == 1)
     {   
         vissObj->params.bypass_glbce = 0;
@@ -144,6 +159,7 @@ static vx_status configure_viss_params_ir(vx_context context, VISSObj *vissObj, 
     {
         vissObj->params.bypass_glbce = 1;
     }
+#endif
 
     vissObj->config = vxCreateUserDataObject(context, "tivx_vpac_viss_params_t", sizeof(tivx_vpac_viss_params_t), &vissObj->params);
     status = vxGetStatus((vx_reference)vissObj->config);

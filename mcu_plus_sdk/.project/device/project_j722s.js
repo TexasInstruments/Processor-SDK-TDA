@@ -129,9 +129,13 @@ const example_file_list = [
     "examples/ip_fma/csirx_static_regs_readback/.project/project_j722s.js",
     "examples/ip_fma/dru_active_tr_event_overflow_detection/.project/project.js",
     "examples/ip_fma/dru_basic_tests_with_crc_check/.project/project.js",
+    "examples/ip_fma/dss_lookup_table/.project/project.js",
     "examples/ip_fma/dcc_readback_of_written_config/.project/project.js",
     "examples/ip_fma/dss_readback_of_written_config/.project/project.js",
     "examples/ip_fma/ddr_readback_of_written_config/.project/project.js",
+    "examples/ip_fma/sa3ul_static_regs_readback/.project/project.js",
+	"examples/ip_fma/sa3ul_dynamic_regs_readback/.project/project.js",
+    "examples/ip_fma/rl_ip_fma_app/.project/project.js",
     "source/safety_checkers/examples/csirx_checkers_app/.project/project.js",
     "source/safety_checkers/examples/pm_checkers_app/.project/project.js",
     "source/safety_checkers/examples/pm_checkers_warm_reset/.project/project.js",
@@ -140,6 +144,8 @@ const example_file_list = [
     "source/pdm_utils/examples/dm_power_analysis_app/.project/project.js",
     "examples/ip_fma/clk_ip_fma_app/.project/project.js",
     "examples/ip_fma/dru_unsupported_tr_detection/.project/project.js",
+    "examples/ip_fma/dss_syncloss/.project/project.js",
+    "examples/ip_fma/ddr_ip_fma_app/.project/project.js",
 
     /* Test Applications */
     "test/board/flash/.project/project.js",

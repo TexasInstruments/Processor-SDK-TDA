@@ -67,14 +67,15 @@ Hwi_switchToNS:
         stw   .d1 a1, *a0        ; turn off Secure Claim bit
 
         MVC   .S1 TSR, A2
-        MVK64 .L1 0xfffffffffffffff8, A1 
+        MVK64 .L1 0xfffffffffffffff0, A1 ; Reset the lower 4 bits
         ANDD  .S1 A2 , A1, A2
         MVK64 .L1 0x3, A1
-        ORD   .S1 A2 , A1, A2   ; set the lower 3 bits of the TSR to 011 (root supervisor)
+        ORD   .S1 A2 , A1, A2   ; set the lower 4 bits of the TSR to HDL-0 CXM-011 (root supervisor)
 
-        .global Mmu_tlbInvAll
-        mvk64.l1 0, a4
-        call.b1 $PCR_OFFSET(Mmu_tlbInvAll)
+        ; Before RETE: sync RXMR_SS with the return-context CXM we are about to use.
+        ; On warm boot RXMR_SS retains a stale CXM=SS value from the previous run;
+        ; RETE validates A2.CXM against RXMR_SS.CXM and faults (PRX) if they differ.
+        MVC   .S1 A2, RXMR_SS    ; tell hardware: return context is NS root supervisor
 
         MVK64 .L1 _c_int00, A1 ; set the destination of the RETE to the non-secure entry point
         RETE  .S1 A1 , A2      ; switch to NS root supervisor mode

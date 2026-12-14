@@ -962,6 +962,7 @@ int32_t UdmaTestCSLDruChIsTeardownComplete(UdmaTestTaskObj *taskObj);
 int32_t UdmaTestCSLDruChSetEvent(UdmaTestTaskObj *taskObj);
 int32_t UdmaTestCSLDruQueueConfig(UdmaTestTaskObj *taskObj);
 int32_t UdmaTestCSLDruChConfig(UdmaTestTaskObj *taskObj);
+int32_t UdmaTestCSLDruGetCauseRegs(UdmaTestTaskObj *taskObj);
 
 /*
  * UDMAP csl test functions

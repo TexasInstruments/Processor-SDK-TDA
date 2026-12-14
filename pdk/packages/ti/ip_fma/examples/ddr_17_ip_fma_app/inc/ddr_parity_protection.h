@@ -165,7 +165,7 @@ typedef enum{
 #define DDRSS_PHY_REG_1370_PARITY_ERROR_INJECTION_OFFSET    (8U)
 
 /* PI errors are represented through PHY error registers, so they are grouped together. */
-#define DDRSS_PI_REG_299_OFFSET                             (0x5514U)
+#define DDRSS_PI_REG_299_OFFSET                             (0x24AC)
 #define DDRSS_PI_REG_299_PARITY_ERROR_INJECTION_OFFSET      (16U)
 
 
