@@ -4,7 +4,7 @@ set -e
 #############################################################
 ########################[ Variables ]########################
 
-CICD_TAG="CICD.PSDK.ANALYTICS.12.01.00.02"
+CICD_TAG="CICD.PSDK.ANALYTICS.12.01.00.03"
 REPO_URL="https://github.com/TexasInstruments/Processor-SDK-TDA"
 RELEASE_ARTIFACTS_URL="$REPO_URL/releases/download/$CICD_TAG"
 

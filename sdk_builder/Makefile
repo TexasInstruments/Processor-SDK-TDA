@@ -36,6 +36,7 @@ include makerules/makefile_app_kernels.mak
 include makerules/makefile_vision_apps.mak
 include makerules/makefile_edgeai.mak
 include makerules/makefile_vdk.mak
+include makerules/makefile_docker.mak
 
 # Set Variables for SOC specific rule dependencies used in make rules below
 ifeq ($(SOC), $(filter $(SOC), j721e j721s2 j784s4 j742s2))
@@ -72,7 +73,8 @@ ifeq ($(BUILD_PTK),yes)
     SOC_VARIABLE_DOCS  += ptk_docs
 endif
 
-sdk: sdk_check_paths rtos_sdk app_utils tiovx vxlib platform_hlos imaging video_io app_kernels tidl_tiovx_kernels tidl_lib $(SOC_VARIABLE_RULES)
+sdk: sdk_check_paths rtos_sdk app_utils vxlib platform_hlos imaging video_io app_kernels tidl_tiovx_kernels tidl_lib $(SOC_VARIABLE_RULES)
+	$(MAKE) tiovx
 ifeq ($(BUILD_ENABLE_TIDL_RT),yes)
 	$(MAKE) tidl_rt
 endif

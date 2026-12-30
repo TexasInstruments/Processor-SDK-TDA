@@ -64,8 +64,6 @@
 
 /**< Number of periodic readbacks */
 #define PERIODIC_CHECK_NUM                      ((uint8_t)1U)
-/**< Delay time in ms */
-#define DELAY_MS                                ((uint8_t)1000U)
 
 /**< Timeout counter value for PSC state transitions */
 #define TIMEOUT_COUNT 1000U
@@ -118,14 +116,14 @@ static IpFma_PscMcuRegs gPscMcuRegsExpValues;
  *
  * \return  status      BOARD_SOK on successful, else otherwise.
  */
-static int32_t PscApp_Init();
+static int32_t PscApp_Init(void);
 
 /**
  * \brief Configure and enable the VPAC power domain and its associated module.
  *
  * This function checks the current state of the VPAC power domain. If it is OFF,
  * it enables the power domain, sets the module next state to ENABLE, starts the
- * power domain state transition, and waits for the transition to complete or 
+ * power domain state transition, and waits for the transition to complete or
  * until a timeout occurs.
  * After the transition, the function reports the final status via UART.
  *
@@ -204,11 +202,11 @@ static IpFma_Status PscApp_ResetDRU0Module(void);
 /**
  * \brief Waits for a PSC state transition or module reset to complete.
  *
- * This function polls the PSC (Power and Sleep Controller) to check if a 
- * state transition for the specified power domain or module reset operation 
- * has completed. It uses a software timeout to avoid blocking indefinitely 
+ * This function polls the PSC (Power and Sleep Controller) to check if a
+ * state transition for the specified power domain or module reset operation
+ * has completed. It uses a software timeout to avoid blocking indefinitely
  * if the transition or reset does not complete.
- * 
+ *
  * \param pPscRegs  Pointer to PSC register structure.
  *
  * \param domain    The PSC power domain or module ID (e.g., CSL_MAIN_PD_VPAC)
@@ -223,13 +221,12 @@ static IpFma_Status PscApp_ResetDRU0Module(void);
 static int32_t PscApp_WaitPsc(CSL_PscRegs *pPscRegs, uint32_t domain, PscCheckType checkType);
 
 /**
- * \brief   Local Delay function
+ * \brief   Local Delay function to delay execution of the code until
+ *          required timeout of one state transition of PSC
  *
- * \param   wait_in_ms Delay time in miliseconds
- * 
  * \retval  None.
  */
-static void PscApp_Delay(uint32_t wait_in_ms);
+static void PscApp_Delay(void);
 
 /**
  * \brief Periodically checks PSC register values.
@@ -247,7 +244,7 @@ static void PscApp_Delay(uint32_t wait_in_ms);
  * \param base          Base address of the PSC register block.
  * \param actualRegs    Input structure with actual values.
  * \param expectedRegs  Input structure with expected values.
- * \param getFunc       Callback function used to read PSC register values. 
+ * \param getFunc       Callback function used to read PSC register values.
  * \param compareFunc   Callback function used to compare expected and actual.
  *
  * \return              IPFMA_OK on success, otherwise IPFMA_E_MISMATCH.
@@ -273,14 +270,14 @@ static IpFma_Status PscApp_PowerCfg(void)
         CSL_PSC_enablePowerDomain (gPscRegs, CSL_MAIN_PD_VPAC);
         /* Enable MDCTL */
         CSL_PSC_setModuleNextState (gPscRegs, CSL_MAIN_LPSC_VPAC, PSC_MODSTATE_ENABLE);
-        /* Apply the domain */     
+        /* Apply the domain */
         CSL_PSC_startStateTransition (gPscRegs, CSL_MAIN_PD_VPAC);
 
         status = IpFma_Psc_GetRegs(CSL_PSC0_BASE, &gPscRegsExpValues);
         //memset(&gPscRegsExpValues, 0, sizeof(gPscRegsExpValues));
         UART_printf("Loading expected PSC register values (Power on phase)...\n");
 
-        /* Wait until the transition process is completed */ 
+        /* Wait until the transition process is completed */
         if (PscApp_WaitPsc(gPscRegs, CSL_MAIN_PD_VPAC, PSC_CHECK_TYPE_POWER) == 0)
         {
             if (IPFMA_OK == status)
@@ -325,7 +322,7 @@ static IpFma_Status PscApp_ResetVPAC(void)
 
     /* Enable reset isolation */
     CSL_PSC_enableModuleResetIsolation(gPscRegs, CSL_MAIN_LPSC_VPAC);
-    
+
     /* Assert module local reset */
     CSL_PSC_setModuleLocalReset(gPscRegs, CSL_MAIN_LPSC_VPAC, PSC_MDLRST_ASSERTED);
 
@@ -357,18 +354,17 @@ static IpFma_Status PscApp_ResetVPAC(void)
     {
         UART_printf("VPAC module local reset ASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscRegs, CSL_MAIN_LPSC_VPAC);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
-    
+
     /* Deassert module local reset */
     CSL_PSC_setModuleLocalReset(gPscRegs, CSL_MAIN_LPSC_VPAC, PSC_MDLRST_DEASSERTED);
 
     status = IpFma_Psc_GetRegs(CSL_PSC0_BASE, &gPscRegsExpValues);
     //memset(&gPscRegsExpValues, 0, sizeof(gPscRegsExpValues));
     UART_printf("Loading expected PSC register values (DEASSERT phase)...\n");
-   
-    /* Wait until reset deassertion completes */    
+
+    /* Wait until reset deassertion completes */
     if (PscApp_WaitPsc(gPscRegs, CSL_MAIN_LPSC_VPAC, PSC_CHECK_TYPE_MODULE_RESET) == 0)
     {
         if (IPFMA_OK == status)
@@ -392,7 +388,6 @@ static IpFma_Status PscApp_ResetVPAC(void)
     {
         UART_printf("VPAC module local reset DEASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscRegs, CSL_MAIN_LPSC_VPAC);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
 
@@ -414,7 +409,7 @@ static IpFma_Status PscApp_ResetMCUTestModule(void)
 
     /* Enable reset isolation */
     CSL_PSC_enableModuleResetIsolation(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST);
-    
+
     /* Assert module local reset */
     CSL_PSC_setModuleLocalReset(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST, PSC_MDLRST_ASSERTED);
 
@@ -446,18 +441,17 @@ static IpFma_Status PscApp_ResetMCUTestModule(void)
     {
         UART_printf("MCU test module local reset ASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
-    
+
     /* Deassert module local reset */
     CSL_PSC_setModuleLocalReset(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST, PSC_MDLRST_DEASSERTED);
 
     status = IpFma_Psc_GetMcuRegs(CSL_WKUP_PSC0_BASE, &gPscMcuRegsExpValues);
     //memset(&gPscMcuRegsExpValues, 0, sizeof(gPscMcuRegsExpValues));
     UART_printf("Loading expected PSC register values (DEASSERT phase)...\n");
-   
-    /* Wait until reset deassertion completes */    
+
+    /* Wait until reset deassertion completes */
     if (PscApp_WaitPsc(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST, PSC_CHECK_TYPE_MODULE_RESET) == 0)
     {
         if (IPFMA_OK == status)
@@ -481,7 +475,6 @@ static IpFma_Status PscApp_ResetMCUTestModule(void)
     {
         UART_printf("MCU test module local reset DEASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscMcuRegs, CSL_WKUP_LPSC_MCU_TEST);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
 
@@ -504,7 +497,7 @@ static IpFma_Status PscApp_ResetDRU0Module(void)
 
     /* Enable reset isolation */
     CSL_PSC_enableModuleResetIsolation(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0);
-    
+
     /* Assert module local reset */
     CSL_PSC_setModuleLocalReset(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0, PSC_MDLRST_ASSERTED);
 
@@ -536,18 +529,17 @@ static IpFma_Status PscApp_ResetDRU0Module(void)
     {
         UART_printf("DRU0 module local reset ASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
-    
+
     /* Deassert module local reset */
     CSL_PSC_setModuleLocalReset(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0, PSC_MDLRST_DEASSERTED);
 
     status = IpFma_Psc_GetBoltonRegs(CSL_AM_BOLT_PSC_WRAP0_VBUS_BASE, &gPscBoltonRegsExpValues);
     //memset(&gPscBoltonRegsExpValues, 0, sizeof(gPscBoltonRegsExpValues));
     UART_printf("Loading expected PSC register values (DEASSERT phase)...\n");
-   
-    /* Wait until reset deassertion completes */    
+
+    /* Wait until reset deassertion completes */
     if (PscApp_WaitPsc(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0, PSC_CHECK_TYPE_MODULE_RESET) == 0)
     {
         if (IPFMA_OK == status)
@@ -571,7 +563,6 @@ static IpFma_Status PscApp_ResetDRU0Module(void)
     {
         UART_printf("DRU0 module local reset DEASSERT TIMEOUT!\r\n");
         CSL_PSC_disableModuleResetIsolation(gPscBoltonRegs, CSL_MAIN_LPSC_DRU_0);
-        status = IPFMA_E_MISMATCH;
         retVal = IPFMA_E_MISMATCH;
     }
 
@@ -616,7 +607,7 @@ static IpFma_Status PscApp_registerCheck(const char *name, uint32_t base,
         }
 
         readback_iteration++;
-        PscApp_Delay(DELAY_MS);
+        PscApp_Delay();
     }
 
     return status;
@@ -625,6 +616,7 @@ static IpFma_Status PscApp_registerCheck(const char *name, uint32_t base,
 static int32_t PscApp_WaitPsc(CSL_PscRegs *pPscRegs, uint32_t domain, PscCheckType checkType)
 {
     uint32_t count = TIMEOUT_COUNT;
+    int status = 0;
 
     switch(checkType)
     {
@@ -632,7 +624,10 @@ static int32_t PscApp_WaitPsc(CSL_PscRegs *pPscRegs, uint32_t domain, PscCheckTy
             while (!CSL_PSC_isStateTransitionDone(pPscRegs, domain))
             {
                 if (count-- == 0)
-                    return -1;
+                {
+                    status = -1;
+                    break;
+                }
             }
             break;
 
@@ -640,15 +635,18 @@ static int32_t PscApp_WaitPsc(CSL_PscRegs *pPscRegs, uint32_t domain, PscCheckTy
             while (!CSL_PSC_isModuleLocalResetDone(pPscRegs, domain))
             {
                 if (count-- == 0)
-                    return -1;
+                {
+                    status = -1;
+                    break;
+                }
             }
             break;
 
         default:
-            return -1;
+            status = -1;
     }
 
-    return 0;
+    return status;
 }
 
 /*
@@ -696,11 +694,11 @@ int32_t main(void)
             UART_printf("Register check fail ...\r\n");
             UART_printf("Some tests have failed!!\n");
         }
-    }   
+    }
     return retVal;
 }
 
-static int32_t PscApp_Init()
+static int32_t PscApp_Init(void)
 {
     int32_t status = -1;
     Board_initCfg boardCfg;
@@ -711,9 +709,10 @@ static int32_t PscApp_Init()
     return status;
 }
 
-static void PscApp_Delay(uint32_t wait_in_ms)
+static void PscApp_Delay(void)
 {
-    while (wait_in_ms--) {
+    volatile uint32_t count = TIMEOUT_COUNT;
+    while (count--) {
         asm("   NOP");
     }
 }

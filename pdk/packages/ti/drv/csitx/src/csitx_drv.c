@@ -281,7 +281,7 @@ Fdrv_Handle CsitxDrv_create(uint32_t drvId,
             if (FVID2_SOK == CsitxDrv_getFreeChNumIoctl(instObj, &chId))
             {
                  retVal = CsitxDrv_setChCfgParams(&instObj->chObj[chId],
-                                                 &createParams->chCfg[chIdx]);
+                                                 &virtContext->createParams.chCfg[chIdx]);
                 if (FVID2_SOK == retVal)
                 {
                     /* Configure UDMA */

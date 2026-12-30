@@ -139,6 +139,72 @@
         "resourceSubClass": [
             "example.general"
         ],
+        "description": "A Sbl Ospi Boot App Example. CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "sbl_ospi_boot_app",
+        "location": "../../examples/drivers/boot/sbl_ospi_boot_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "drivers",
+            "boot",
+            "sbl_ospi_boot_app",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "An example for the second-stage of Secondary Boot Loader (SBL) for using OSPI for booting from Flash memory on J722S EVM CPU is WKUP-R5FSS0-0 running FREERTOS.",
+        "name": "boot_app_ospi",
+        "location": "../../examples/drivers/boot/boot_app_ospi/j722s-evm/wkup-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "freertos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "drivers",
+            "boot",
+            "boot_app_ospi",
+            "wkup-r5fss0-0_freertos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
         "description": "A SBL SD example. CPU is WKUP-R5FSS0-0 running NORTOS.",
         "name": "sbl_sd",
         "location": "../../examples/drivers/boot/sbl_sd/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
@@ -6958,6 +7024,38 @@
         "resourceSubClass": [
             "example.gettingstarted"
         ],
+        "description": "A simple \"IP FMA SMS\" Example.  CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "ip_fma_sms",
+        "location": "../../examples/ip_fma/sms_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "sms_ip_fma_app",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.gettingstarted"
+        ],
         "description": "CSIRX safety checkers app CPU is MAIN-R5FSS0-0 running FREERTOS.",
         "name": "SafetyCheckersApp_csirx",
         "location": "../../source/safety_checkers/examples/csirx_checkers_app/j722s-evm/main-r5fss0-0_freertos/ti-arm-clang/example.projectspec",
@@ -7795,6 +7893,134 @@
         "subCategories": [
             "ip_fma",
             "ddr_ip_fma_app",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.gettingstarted"
+        ],
+        "description": "UDMA basic functionality example.  CPU is MAIN-R5FSS0-0 running NORTOS.",
+        "name": "ip_fma_udma_basic_functionality",
+        "location": "../../examples/ip_fma/udma_basic_functionality/j722s-evm/main-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "udma_basic_functionality",
+            "main-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "CBA (CBASS) periodic static register readback example CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "cba_ip_fma_app",
+        "location": "../../examples/ip_fma/cba_ip_fma_app/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "cba_ip_fma_app",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "CBA (CBASS) endpoint firewall configuration test CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "cba_firewall_access_management",
+        "location": "../../examples/ip_fma/cba_firewall_access_management/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "cba_firewall_access_management",
+            "wkup-r5fss0-0_nortos"
+        ],
+        "mainCategories": [
+            [
+                "Examples",
+                "Development Tools"
+            ]
+        ]
+    },
+    {
+        "resourceType": "project.ccs",
+        "resourceClass": [
+            "example"
+        ],
+        "resourceSubClass": [
+            "example.general"
+        ],
+        "description": "CBA (CBASS) invalid-transaction addressing-error detection example CPU is WKUP-R5FSS0-0 running NORTOS.",
+        "name": "cba_invalid_transaction_error",
+        "location": "../../examples/ip_fma/cba_invalid_transaction_error/j722s-evm/wkup-r5fss0-0_nortos/ti-arm-clang/example.projectspec",
+        "devtools": [
+            "J722SXH01EVM"
+        ],
+        "kernel": [
+            "nortos"
+        ],
+        "compiler": [
+            "ticlang"
+        ],
+        "subCategories": [
+            "ip_fma",
+            "cba_invalid_transaction_error",
             "wkup-r5fss0-0_nortos"
         ],
         "mainCategories": [

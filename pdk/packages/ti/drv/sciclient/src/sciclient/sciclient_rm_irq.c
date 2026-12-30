@@ -2248,6 +2248,15 @@ static int32_t Sciclient_rmIrqGetRoute(struct Sciclient_rmIrqCfg    *cfg)
                                 r = CSL_PASS;
                                 flag_brk=(bool)false;
                             }
+                            else if (r == CSL_EFAIL)
+                            {
+                                /* r == CSL_EFAIL here means no route on this IR
+                                 * interface; not a hard error, continue to next
+                                 * interface. reset r so the if_idx loop continues
+                                 * to the next interface instead of breaking early.
+                                 */
+                                r = CSL_PASS;
+                            }
                         }
                     }
                 }

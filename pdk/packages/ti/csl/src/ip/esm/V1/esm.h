@@ -607,7 +607,7 @@ int32_t ESMIsEnableIntr(uint32_t baseAddr, uint32_t intrSrc, uint32_t *pEnStatus
  *
  * \param   baseAddr        Base Address of the ESM Registers.
  *
- * \param   intrNum         Interrupt to enable.
+ * \param   intrSrc         Interrupt to enable.
  *
  * \return                  CSL_PASS - success
  * @n                       CSL_EBADARGS - API fails due to bad input arguments
@@ -630,14 +630,14 @@ int32_t ESMIsEnableIntr(uint32_t baseAddr, uint32_t intrSrc, uint32_t *pEnStatus
    @endverbatim
  *
  */
-int32_t ESMEnableIntr(uint32_t baseAddr, uint32_t intrNum);
+int32_t ESMEnableIntr(uint32_t baseAddr, uint32_t intrSrc);
 
 /**
  * \brief   This API is used to disable interrupt.
  *
  * \param   baseAddr        Base Address of the ESM Registers.
  *
- * \param   intrNum         Interrupt to disable.
+ * \param   intrSrc         Interrupt to disable.
  *
  * \return                  CSL_PASS - success
  * @n                       CSL_EBADARGS - API fails due to bad input arguments
@@ -660,7 +660,7 @@ int32_t ESMEnableIntr(uint32_t baseAddr, uint32_t intrNum);
    @endverbatim
  *
  */
-int32_t ESMDisableIntr(uint32_t baseAddr, uint32_t intrNum);
+int32_t ESMDisableIntr(uint32_t baseAddr, uint32_t intrSrc);
 
 /**
  * \brief   This API is used to set interrupt level.

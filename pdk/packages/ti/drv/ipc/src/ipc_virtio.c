@@ -663,6 +663,7 @@ int16_t Virtio_getAvailBuf(Virtio_Handle vq, void **buf, int32_t *len)
 {
     uint16_t head;
     int16_t  retVal;
+    uint16_t index;
 
     /* There's nothing available? */
     if (vq->last_avail_idx == vq->vring.avail->idx)
@@ -682,13 +683,20 @@ int16_t Virtio_getAvailBuf(Virtio_Handle vq, void **buf, int32_t *len)
         /* Only get avail array entries after they have been exposed. */
         asm("   DMB SY");
 #endif
+        index = vq->last_avail_idx % vq->vring.num;
+        if (index > VRING_MAX_RING_ELEMENTS)
+        {
+            retVal = -1;
+        }
+        else
+        {
+            head = vq->vring.avail->ring[index];
+            vq->last_avail_idx++;
 
-        head = vq->vring.avail->ring[vq->last_avail_idx % vq->vring.num];
-        vq->last_avail_idx++;
-
-        *buf = mapPAtoVA(vq->vring.desc[head].addr);
-        *len = (int32_t)vq->vring.desc[head].len;
-        retVal = (int16_t)head;
+            *buf = mapPAtoVA(vq->vring.desc[head].addr);
+            *len = (int32_t)vq->vring.desc[head].len;
+            retVal = (int16_t)head;
+        }
     }
 
     return (retVal);

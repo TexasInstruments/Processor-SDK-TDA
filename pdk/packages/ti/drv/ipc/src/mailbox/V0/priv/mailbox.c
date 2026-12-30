@@ -75,7 +75,7 @@ uint32_t Mailbox_getMessage(uintptr_t baseAddr,
     if (msgCount > 0U)
     {
         /* Read message */
-        *msgPtr = CSL_REG32_RD(baseAddr + CSL_MAILBOX_MESSAGE(queueId));
+        *msgPtr = CSL_REG32_RD(baseAddr + (CSL_MAILBOX_MESSAGE(queueId)));
         retVal  = MAILBOX_MESSAGE_VALID;
     }
     else
@@ -95,7 +95,7 @@ uint32_t Mailbox_sendMessage(uintptr_t baseAddr,
     uint32_t retVal;
 
     /* Read the FIFO Status */
-    fifoFull = CSL_REG32_RD(baseAddr + CSL_MAILBOX_FIFO_STATUS(queueId));
+    fifoFull = CSL_REG32_RD(baseAddr + (CSL_MAILBOX_FIFO_STATUS(queueId)));
     if (fifoFull == 0U)
     {
         /* FIFO not full write msg */
@@ -116,7 +116,7 @@ void Mailbox_enableNewMsgInt(uintptr_t baseAddr,
 {
     uint32_t bitMask = (uint32_t)0x1 << (queueId * 2U);
     /* Set the NewMsgEnable field - Writing zero has no effect */
-    CSL_REG32_WR(baseAddr + CSL_MAILBOX_USER_IRQ_ENABLE_SET(userId), bitMask);
+    CSL_REG32_WR(baseAddr + (CSL_MAILBOX_USER_IRQ_ENABLE_SET(userId)), bitMask);
 }
 
 void Mailbox_disableNewMsgInt(uintptr_t baseAddr,
@@ -125,7 +125,7 @@ void Mailbox_disableNewMsgInt(uintptr_t baseAddr,
 {
     uint32_t bitMask = (uint32_t)0x1 << (queueId * 2U);
     /* Set the NewMsgEnable field - Writing zero has no effect */
-    CSL_REG32_WR(baseAddr + CSL_MAILBOX_USER_IRQ_ENABLE_CLR(userId), bitMask);
+    CSL_REG32_WR(baseAddr + (CSL_MAILBOX_USER_IRQ_ENABLE_CLR(userId)), bitMask);
 }
 
 void Mailbox_clrNewMsgStatus(uintptr_t baseAddr,
@@ -134,7 +134,7 @@ void Mailbox_clrNewMsgStatus(uintptr_t baseAddr,
 {
     uint32_t bitMask = (uint32_t)0x1 << (queueId * 2U);
     /* Set the NewMsgEnable field - Writing zero has no effect */
-    CSL_REG32_WR(baseAddr + CSL_MAILBOX_USER_IRQ_STATUS_CLR(userId), bitMask);
+    CSL_REG32_WR(baseAddr + (CSL_MAILBOX_USER_IRQ_STATUS_CLR(userId)), bitMask);
 }
 
 uint32_t Mailbox_getRawNewMsgStatus(uintptr_t baseAddr,
@@ -142,10 +142,10 @@ uint32_t Mailbox_getRawNewMsgStatus(uintptr_t baseAddr,
                                     uint32_t queueId)
 {
     uint32_t regVal;
-    uint32_t bitShift = queueId * 2U;
+    uint32_t bitShift = (uint32_t)(queueId * 2U);
 
     /* Read the IRQSTATUSRAW */
-    regVal = CSL_REG32_RD(baseAddr + CSL_MAILBOX_USER_IRQ_STATUS_RAW(userId));
+    regVal = CSL_REG32_RD(baseAddr + (CSL_MAILBOX_USER_IRQ_STATUS_RAW(userId)));
 
     /* Mask & read the NewMsgStatus for given queueId */
     regVal &= ((uint32_t)0x1 << bitShift);
@@ -157,7 +157,7 @@ uint32_t Mailbox_getMessageCount(uintptr_t baseAddr,
                                  uint32_t queueId)
 {
     /* Return message count */
-    return (CSL_REG32_RD(baseAddr + CSL_MAILBOX_MSG_STATUS(queueId)));
+    return (CSL_REG32_RD(baseAddr + (CSL_MAILBOX_MSG_STATUS(queueId))));
 }
 
 void Mailbox_writeMessage(uintptr_t baseAddr,
@@ -165,5 +165,5 @@ void Mailbox_writeMessage(uintptr_t baseAddr,
                           uint32_t msg)
 {
     /* Write mailbox message */
-    CSL_REG32_WR(baseAddr + CSL_MAILBOX_MESSAGE(queueId), msg);
+    CSL_REG32_WR(baseAddr + (CSL_MAILBOX_MESSAGE(queueId)), msg);
 }

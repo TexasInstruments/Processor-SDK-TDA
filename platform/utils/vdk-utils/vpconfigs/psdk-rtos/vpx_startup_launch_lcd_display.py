@@ -107,7 +107,11 @@ def connected_cb():
             "2>&1"
             ]
         print(cmd)
-        process=subprocess.Popen(cmd)
+        panel_env = dict(os.environ)
+        # The panel's SDL loop blocks on simulation property reads; GNOME flags any window
+        # that misses a _NET_WM_PING for 5 s as "not responding".
+        panel_env["SDL_VIDEO_X11_NET_WM_PING"] = "0"
+        process=subprocess.Popen(cmd, env=panel_env)
         time.sleep(1)
 
 def disconnected_cb(sim):

@@ -130,6 +130,7 @@ typedef struct UART_Tests_s
 #define UART_TEST_ID_PROF_TX     21  /* UART non-DMA/DMA Blocking/Polling transmit polling */
 #define UART_TEST_ID_DMA_LB_DATA 22  /* UART DMA data transfer test in loopback mode */
 #define UART_TEST_ID_LB_DATA     23  /* UART non-DMA data transfer test in loopback mode */
+#define UART_TEST_ID_RXERR_RCVR  24  /* UART non-DMA read recovery after RX error test in loopback mode */
 
 /* Length of the input in number of characters */
 #define UART_TEST_READ_LEN     (16U)
@@ -1444,6 +1445,142 @@ Err:
 
     return (ret);
 }
+
+#if (defined(SOC_J721E) || defined(SOC_J7200) || defined(SOC_J721S2) || defined(SOC_J784S4))
+/*
+ *  ======== UART read recovery after RX line status error test ========
+ *
+ *  The test runs in internal loopback and generates the error by asserting the
+ *  break condition, so no external connection or user input is needed:
+ *    1. start a read, assert break -> read completes with a BI error
+ *    2. start a new read -> must be accepted (fails without the fix)
+ *    3. write data -> the new read must complete with matching data
+ */
+static bool UART_test_rx_err_recover(bool dmaMode)
+{
+    UART_Handle       uart = NULL;
+    UART_Params       uartParams;
+    UART_HwAttrs      hwAttrs;
+    UART_Transaction  rdTrans;
+    UART_Transaction  wrTrans;
+    SemaphoreP_Params semParams;
+    int32_t           status;
+    uint32_t          i;
+    bool              ret = BFALSE;
+
+    /* Create call back semaphores */
+    UART_osalSemParamsInit(&semParams);
+    semParams.mode = SemaphoreP_Mode_BINARY;
+    callbackSem = UART_osalCreateBlockingLock(0, &semParams);
+
+    /* enable the loopback */
+    verifyLoopback = UTRUE;
+
+    /* UART SoC init configuration */
+    UART_initConfig(dmaMode);
+    UART_socGetInitCfg(uartTestInstance, &hwAttrs);
+
+    UART_Params_init(&uartParams);
+    uartParams.readCallback2 = UART_callback2;
+    uartParams.readMode      = UART_MODE_CALLBACK;
+    uartParams.writeCallback2 = UART_callback2;
+    uartParams.writeMode     = UART_MODE_CALLBACK;
+    uartParams.baudRate      = 115200;
+
+    uart = UART_open(uartTestInstance, &uartParams);
+    if (NULL == uart)
+    {
+        goto Err;
+    }
+
+    /* Step 1: start a read and break it with a line status error */
+    memset((void *)scanPrompt, 0, sizeof(scanPrompt));
+    UART_transactionInit(&rdTrans);
+    rdTrans.buf   = (void *)scanPrompt;
+    rdTrans.count = UART_TEST_READ_LEN;
+    if (UART_SUCCESS != UART_read2(uart, &rdTrans))
+    {
+        UART_test_log("Error: first UART_read2() was not accepted!\n");
+        goto Err;
+    }
+
+    UARTBreakCtl(hwAttrs.baseAddr, UART_BREAK_COND_ENABLE);
+    UART_osalDelay(10U);
+    UARTBreakCtl(hwAttrs.baseAddr, UART_BREAK_COND_DISABLE);
+
+    if (SemaphoreP_OK != UART_osalPendLock(callbackSem, UART_TEST_TIMEOUT))
+    {
+        UART_test_log("Error: no callback after break, line status error not raised!\n");
+        goto Err;
+    }
+    if (UART_TRANSFER_STATUS_ERROR_BI != rdTrans.status)
+    {
+        UART_test_log1("Error: unexpected read status %d after break!\n", rdTrans.status);
+        goto Err;
+    }
+
+    /* Step 2: a new read must be accepted, not rejected as still busy */
+    memset((void *)scanPrompt, 0, sizeof(scanPrompt));
+    UART_transactionInit(&rdTrans);
+    rdTrans.buf   = (void *)scanPrompt;
+    rdTrans.count = UART_TEST_READ_LEN;
+    status = UART_read2(uart, &rdTrans);
+    if (UART_SUCCESS != status)
+    {
+        UART_test_log1("Error: UART_read2() after RX error returned %d, readSize not released!\n", status);
+        goto Err;
+    }
+
+    /* Step 3: the new read must be able to complete with valid data */
+    UART_transactionInit(&wrTrans);
+    wrTrans.buf   = (void *)fifoTrgLvlData;
+    wrTrans.count = UART_TEST_READ_LEN;
+    if (UART_SUCCESS != UART_write2(uart, &wrTrans))
+    {
+        UART_test_log("Error: UART_write2() failed!\n");
+        goto Err;
+    }
+
+    /* Two callbacks expected: write done and read done */
+    for (i = 0U; i < 2U; i++)
+    {
+        if (SemaphoreP_OK != UART_osalPendLock(callbackSem, UART_TEST_TIMEOUT))
+        {
+            UART_test_log("Error: read/write after RX error did not complete!\n");
+            goto Err;
+        }
+    }
+    if (UART_TRANSFER_STATUS_SUCCESS != rdTrans.status)
+    {
+        UART_test_log1("Error: read after RX error finished with status %d!\n", rdTrans.status);
+        goto Err;
+    }
+    for (i = 0U; i < UART_TEST_READ_LEN; i++)
+    {
+        if (scanPrompt[i] != fifoTrgLvlData[i])
+        {
+            UART_test_log1("Error: data mismatch at index %d after RX error recovery!\n", i);
+            goto Err;
+        }
+    }
+
+    ret = BTRUE;
+
+Err:
+    if (NULL != uart)
+    {
+        UART_close(uart);
+    }
+    if (NULL != callbackSem)
+    {
+        UART_osalDeleteBlockingLock(callbackSem);
+        callbackSem = NULL;
+    }
+    verifyLoopback = UFALSE;
+
+    return (ret);
+}
+#endif
 
 #endif
 
@@ -3086,6 +3223,9 @@ UART_Tests Uart_tests[] =
 #endif
 #endif
     {UART_test_loopback_data, BFALSE, UART_TEST_ID_LB_DATA, "\r\n UART non-DMA read write test with loopback"},
+#if (defined(SOC_J721E) || defined(SOC_J7200) || defined(SOC_J721S2) || defined(SOC_J784S4))
+    {UART_test_rx_err_recover, BFALSE, UART_TEST_ID_RXERR_RCVR, "\r\n UART non-DMA read recovery after RX error test in loopback mode"},
+#endif
     {NULL, }
 };
 

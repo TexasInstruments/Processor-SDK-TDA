@@ -51,6 +51,8 @@ const example_file_list = [
     "examples/drivers/boot/sbl_null/.project/project.js",
     "examples/drivers/boot/sbl_ospi_early_can/.project/project.js",
     "examples/drivers/boot/sbl_ospi/.project/project.js",
+    "examples/drivers/boot/sbl_ospi_boot_app/.project/project.js",
+    "examples/drivers/boot/boot_app_ospi/.project/project.js",
     "examples/drivers/boot/sbl_sd/.project/project.js",
     "examples/drivers/boot/sbl_ospi_nand/.project/project.js",
     "examples/drivers/boot/sbl_ospi_hlos/.project/project.js",
@@ -136,6 +138,7 @@ const example_file_list = [
     "examples/ip_fma/sa3ul_static_regs_readback/.project/project.js",
 	"examples/ip_fma/sa3ul_dynamic_regs_readback/.project/project.js",
     "examples/ip_fma/rl_ip_fma_app/.project/project.js",
+    "examples/ip_fma/sms_ip_fma_app/.project/project.js",
     "source/safety_checkers/examples/csirx_checkers_app/.project/project.js",
     "source/safety_checkers/examples/pm_checkers_app/.project/project.js",
     "source/safety_checkers/examples/pm_checkers_warm_reset/.project/project.js",
@@ -146,6 +149,10 @@ const example_file_list = [
     "examples/ip_fma/dru_unsupported_tr_detection/.project/project.js",
     "examples/ip_fma/dss_syncloss/.project/project.js",
     "examples/ip_fma/ddr_ip_fma_app/.project/project.js",
+    "examples/ip_fma/udma_basic_functionality/.project/project.js",
+    "examples/ip_fma/cba_ip_fma_app/.project/project.js",
+    "examples/ip_fma/cba_firewall_access_management/.project/project.js",
+    "examples/ip_fma/cba_invalid_transaction_error/.project/project.js",
 
     /* Test Applications */
     "test/board/flash/.project/project.js",

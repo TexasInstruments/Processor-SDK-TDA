@@ -347,6 +347,7 @@ int32_t ESMIsEnableIntr(uint32_t baseAddr, uint32_t intrSrc, uint32_t *pEnStatus
     return (retVal);
 }
 
+#if defined(SOC_AM65XX) || defined(SOC_AM64X) || defined (SOC_AM62X) || defined (SOC_AM62A) || defined (SOC_AM62PX) || defined (SOC_AM62LX) || defined (SOC_AM275X)
 /**
  *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
  *  Design: did_csl_handle_esm_cfg_err_int
@@ -378,6 +379,7 @@ int32_t ESMEnableIntr(uint32_t baseAddr, uint32_t intrSrc)
     }
     return (retVal);
 }
+#endif
 
 /**
  *  Requirement: REQ_TAG(PDK-6028)
@@ -412,6 +414,7 @@ int32_t ESMDisableIntr(uint32_t baseAddr, uint32_t intrSrc)
      return retVal;
 }
 
+#if defined(SOC_AM65XX) || defined(SOC_AM64X) || defined (SOC_AM62X) || defined (SOC_AM62A) || defined (SOC_AM62PX) || defined (SOC_AM62LX) || defined (SOC_AM275X)
 /**
  *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
  *  Design: did_csl_handle_esm_cfg_err_int
@@ -442,6 +445,7 @@ int32_t ESMSetIntrPriorityLvl(uint32_t baseAddr, uint32_t intrSrc,
     }
     return (retVal);
 }
+#endif
 
 /**
  *  Requirement: REQ_TAG(PDK-6036)
@@ -677,6 +681,7 @@ int32_t ESMGetGlobalIntrEnabledStatus(uint32_t baseAddr, uint32_t *pStatus)
     return retVal;
 }
 
+#if defined(SOC_AM65XX) || defined(SOC_AM64X) || defined (SOC_AM62X) || defined (SOC_AM62A) || defined (SOC_AM62PX) || defined (SOC_AM62LX) || defined (SOC_AM275X)
 /**
  *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
  *  Design: did_csl_handle_esm_cfg_err_int
@@ -693,6 +698,7 @@ int32_t ESMEnableGlobalIntr(uint32_t baseAddr)
     }
     return retVal;
 }
+#endif
 
 /**
  *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)

@@ -104,6 +104,10 @@ extern "C" {
  */
 #define VRING_AVAIL_F_NO_INTERRUPT  1U
 
+/**
+ *  \brief The Number of ring elements in a vring
+ */
+#define VRING_MAX_RING_ELEMENTS     256U
 
 /* ========================================================================== */
 /*                           Macros & Typedefs                                */
@@ -143,7 +147,7 @@ struct vring_avail
 {
     uint16_t flags;
     uint16_t idx;
-    uint16_t ring[256];
+    uint16_t ring[VRING_MAX_RING_ELEMENTS];
 };
 
 /**
@@ -162,7 +166,7 @@ struct vring_used
 {
     uint16_t flags;
     uint16_t idx;
-    struct vring_used_elem ring[256];
+    struct vring_used_elem ring[VRING_MAX_RING_ELEMENTS];
 };
 
 struct VRing

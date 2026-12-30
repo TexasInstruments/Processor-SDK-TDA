@@ -59,4 +59,11 @@ sdk_help:
 	# make sdk_clean             # Clean SDK
 	# make sdk_scrub             # Delete all generated files and folders in SDK
 	#
+	# Optional Docker dev environment (not needed for host builds)
+	# make docker_build          # Build the Docker image (needs docker)
+	# make docker_run            # Shell in the container; first start runs setup_psdk_rtos.sh
+	# make docker_container_scrub # Remove the Docker container (tools volume kept)
+	# make docker_image_scrub    # Remove the Docker bootstrap image
+	# make docker_scrub_all      # Remove the container, then the image
+	#
 

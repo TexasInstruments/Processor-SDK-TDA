@@ -98,7 +98,10 @@ PLATFORM_LINUX_C7x_1_IPC_STRIP=$(PLATFORM_PATH)/out/$(TARGET_SOC)/C7504/$(RTOS)/
 platform_check_ipc_cores:
 	$(MAKE) -C $(PLATFORM_PATH) check_ipc_cores
 
-platform_hlos: platform_check_ipc_cores platform_syscfg
+platform_hlos: platform_check_ipc_cores
+ifneq ($(YOCTO_BUILD), 1)
+	$(MAKE) platform_syscfg
+endif
 ifeq (yes, $(filter yes, $(BUILD_LINUX_MPU) $(BUILD_QNX_MPU)))
 ifeq ($(BUILD_TARGET_MODE), yes)
 	$(MAKE) -C $(PLATFORM_PATH) hlos
@@ -237,9 +240,9 @@ ifneq ($(SOC),$(filter $(SOC), tda54))
 		--product $(PLATFORM_SYSCFG_PRODUCT) \
 		--device "$(SYSCFG_DEVICE)" \
 		$(SOC_CORES)
-	@echo "Linking memory configurator artifacts into $(ARTIFACTS_OUTPUT_DIR)..."
+	@echo "Copying memory configurator artifacts into $(ARTIFACTS_OUTPUT_DIR)..."
 	@mkdir -p $(ARTIFACTS_OUTPUT_DIR)
-	@for f in app_mem_map.h k3-$(SOC)-rtos-memory-map.dtsi; do ln -sfn "$(ARTIFACTS_TARGET_DIR)/$$f" "$(ARTIFACTS_OUTPUT_DIR)/$$f"; done
+	@for file in app_mem_map.h k3-$(SOC)-rtos-memory-map.dtsi; do rm -f "$(ARTIFACTS_OUTPUT_DIR)/$$file"; cp -vf "$(ARTIFACTS_TARGET_DIR)/$$file" "$(ARTIFACTS_OUTPUT_DIR)/$$file"; done
 	@echo "SysConfig generation complete for $(SOC)!"
 endif
 

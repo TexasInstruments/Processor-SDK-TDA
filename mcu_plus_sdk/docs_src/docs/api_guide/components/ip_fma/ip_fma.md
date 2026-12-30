@@ -42,10 +42,17 @@ guide.
   Configuration Registers
 * \subpage SDL_DCC_RB_WRITTEN_CONFIG_PAGE - CLK - Software Readback of Written Configuration
   Test
-* \subpage IP_FMA_UTC_LEGAL_TR_CHECK_PAGE - UTC Legal TR Check - DRU unsupported/illegal TR detection
-  Test
+* \subpage IP_FMA_UTC_LEGAL_TR_CHECK_PAGE - UTC Legal TR Check - DRU unsupported/illegal TR detection Test
 * \subpage IP_FMA_DSS_RB_WRITTEN_CONFIG_PAGE - DSS - Software Readback of Written Configuration
 * \subpage IP_FMA_DDR_RB_WRITTEN_CONFIG_PAGE - DDR - Software Readback of Written Configuration
 * \subpage IP_FMA_DSS_UNDERFLOW_LEADING_TO_SYNCLOST_PAGE - DSS – Hardware Underflow leading to SYNCLOST
 * \subpage IP_FMA_DDR_PAGE - DDR Periodic Register Readback with parallel
   inline-ECC SEC/DED injection
+* \subpage IP_FMA_SMS_PAGE - SMS – TIFS Firmware, Firewall and MMR Readback
+  Diagnostics
+* \subpage IP_FMA_UDMA_BASIC_FUNCTIONALITY - UDMA – Software test of basic functionality including
+  error tests and Information Redundancy Techniques
+* \subpage IP_FMA_CBA_PAGE - CBA – Periodic Software Readback of Static Configuration Registers
+* \subpage IP_FMA_CBA_FIREWALL_ACCESS_MANAGEMENT_PAGE - CBA –  Software Test of Access Management Using Firewall
+* \subpage IP_FMA_CBA_INVALID_TRANSACTION_ERROR_PAGE - CBA – Software Test for Hardware Detection of
+  Transactions to Undefined Target

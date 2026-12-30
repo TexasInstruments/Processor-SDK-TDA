@@ -68,6 +68,11 @@
 #define CSIRX_COV_STREAM_NUM                    ((uint32_t)0U)
 #define CSIRX_COV_STREAM_ERR                    ((uint32_t)5U)
 
+#define CSIRX_COV_ESM_INSTANCE                  (CSL_WKUP_ESM0_CFG_BASE)
+#define CSIRX_COV_ESM_ERROR_SIGNAL              (CSLR_WKUP_ESM0_ESM_PLS_EVENT0_WKUP_GPIOMUX_INTRTR0_OUTP_8)
+/* Invalid Interrupt number required for interrupt number boundary check: ESM_MAX_NUM_INTRS(1024)+1 */
+#define CSIRX_COV_ESM_INVALID_INTR_NUM          (1025U)
+
 /* ========================================================================== */
 /*                          Function Declarations                             */
 /* ========================================================================== */
@@ -2824,6 +2829,7 @@ static int32_t CsirxCovCsl_testCSLESMFunction(CsirxTestTaskObj *taskObj)
     int32_t testResult = CSIRX_COV_TEST_PASS;
     int32_t retVal = CSL_PASS;
 
+    /* Negative Testing */
     retVal = ESMClearIntrStatus(0,0);
     if(retVal != CSL_EBADARGS)
     {
@@ -2836,8 +2842,75 @@ static int32_t CsirxCovCsl_testCSLESMFunction(CsirxTestTaskObj *taskObj)
         testResult = CSIRX_COV_TEST_FAIL;
     }
 
+    retVal = ESMEnableGlobalIntr(0);
+    if(retVal != CSL_EBADARGS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMEnableIntr(0,0);
+    if(retVal != CSL_EBADARGS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMEnableIntr(CSIRX_COV_ESM_INSTANCE,CSIRX_COV_ESM_INVALID_INTR_NUM);
+    if(retVal != CSL_EBADARGS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMSetIntrPriorityLvl(0,0,0);
+    if(retVal != CSL_EBADARGS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMSetIntrPriorityLvl(CSIRX_COV_ESM_INSTANCE,CSIRX_COV_ESM_INVALID_INTR_NUM,0);
+    if(retVal != CSL_EBADARGS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    /* Positive Testing */
+    retVal = ESMEnableIntr(CSIRX_COV_ESM_INSTANCE, CSIRX_COV_ESM_ERROR_SIGNAL);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMSetIntrPriorityLvl(CSIRX_COV_ESM_INSTANCE, CSIRX_COV_ESM_ERROR_SIGNAL, ESM_INTR_PRIORITY_LEVEL_LOW);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMSetIntrPriorityLvl(CSIRX_COV_ESM_INSTANCE, CSIRX_COV_ESM_ERROR_SIGNAL, ESM_INTR_PRIORITY_LEVEL_HIGH);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMEnableGlobalIntr(CSIRX_COV_ESM_INSTANCE);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMDisableIntr(CSIRX_COV_ESM_INSTANCE, CSIRX_COV_ESM_ERROR_SIGNAL);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
+    retVal = ESMDisableGlobalIntr(CSIRX_COV_ESM_INSTANCE);
+    if(retVal != CSL_PASS)
+    {
+        testResult = CSIRX_COV_TEST_FAIL;
+    }
+
     GT_1trace(gAppTrace, GT_INFO,
-              " CSIRX_COV_CSL: ISR function test - %s\r\n",
+              " CSIRX_COV_CSL: ESM function test - %s\r\n",
               (CSIRX_COV_TEST_PASS == testResult) ? "PASS" : "FAIL");
 
     return testResult;

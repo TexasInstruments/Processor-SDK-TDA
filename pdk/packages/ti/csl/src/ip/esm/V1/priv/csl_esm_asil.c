@@ -52,6 +52,7 @@
 /* ========================================================================== */
 #define ESM_NUM_INTR_PER_GRP              (32U)
 #define ESM_MAX_NUM_INTRS                 (1024U)
+#define ESM_EN_KEY_ENBALE_VAL             (0xFU)
 
 /* ========================================================================== */
 /*                         Structures and Enums                               */
@@ -109,6 +110,81 @@ int32_t ESMWriteEOI(uint32_t baseAddr, esmIntrType_t intrType)
     {
         regAddr = (uintptr_t) baseAddr + (uintptr_t) CSL_ESM_EOI;
         HW_WR_FIELD32(regAddr, CSL_ESM_EOI_KEY, intrType);
+        retVal = CSL_PASS;
+    }
+    return retVal;
+}
+
+/**
+ *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
+ *  Design: did_csl_handle_esm_cfg_err_int
+ */
+int32_t ESMSetIntrPriorityLvl(uint32_t baseAddr, uint32_t intrSrc,
+                           esmIntrPriorityLvl_t intrPriorityLvl)
+{
+    int32_t  retVal = CSL_EBADARGS;
+    uint32_t regVal;
+    uint32_t regOffset;
+    uintptr_t regAddr;
+
+    if ( (baseAddr != ((uint32_t) (0u)))  &&
+         (intrSrc  < ESM_MAX_NUM_INTRS) )
+    {
+        regOffset = CSL_ESM_ERR_GRP_INT_PRIO(intrSrc / ESM_NUM_INTR_PER_GRP);
+        regAddr = (uintptr_t) baseAddr + (uintptr_t) regOffset;
+        regVal  = HW_RD_REG32(regAddr);
+        if (intrPriorityLvl == (esmIntrPriorityLvl_t)ESM_INTR_PRIORITY_LEVEL_LOW)
+        {
+            regVal &= ~((uint32_t) 0x1U << (intrSrc % ESM_NUM_INTR_PER_GRP));
+        }
+        else
+        {
+            regVal |= ((uint32_t) 0x1U << (intrSrc % ESM_NUM_INTR_PER_GRP));
+        }
+        HW_WR_REG32(regAddr, regVal);
+        retVal = CSL_PASS;
+    }
+    return (retVal);
+}
+
+/**
+ *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
+ *  Design: did_csl_handle_esm_cfg_err_int
+ */
+int32_t ESMEnableIntr(uint32_t baseAddr, uint32_t intrSrc)
+{
+    int32_t  retVal = CSL_EBADARGS;
+    uint32_t regVal;
+    uint32_t regOffset;
+    uintptr_t regAddr;
+
+    if ( (baseAddr != ((uint32_t) (0u)))   &&
+         (intrSrc  < ESM_MAX_NUM_INTRS) )
+    {
+        regOffset = CSL_ESM_ERR_GRP_INTR_EN_SET(intrSrc / ESM_NUM_INTR_PER_GRP);
+        regAddr = (uintptr_t) baseAddr + (uintptr_t) regOffset;
+        regVal  = HW_RD_REG32(regAddr);
+        regVal &= ~((uint32_t) 0x1U << (intrSrc % ESM_NUM_INTR_PER_GRP));
+        regVal |= ((uint32_t) 0x1U << (intrSrc % ESM_NUM_INTR_PER_GRP));
+        HW_WR_REG32(regAddr, regVal);
+        retVal = CSL_PASS;
+    }
+    return (retVal);
+}
+
+/**
+ *  Requirement: REQ_TAG(PDK-6028) REQ_TAG(PDK-6031)
+ *  Design: did_csl_handle_esm_cfg_err_int
+ */
+int32_t ESMEnableGlobalIntr(uint32_t baseAddr)
+{
+    int32_t  retVal = CSL_EBADARGS;
+    uintptr_t regAddr;
+    if (baseAddr != ((uint32_t) (0u)))
+    {
+        regAddr = (uintptr_t) baseAddr + (uintptr_t) CSL_ESM_EN;
+        HW_WR_FIELD32(regAddr, CSL_ESM_EN_KEY, ESM_EN_KEY_ENBALE_VAL);
+
         retVal = CSL_PASS;
     }
     return retVal;

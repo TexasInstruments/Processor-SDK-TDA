@@ -406,7 +406,7 @@ yocto_build:
 	$(COPYDIR) $(PSDK_PATH)/psdk_include/* $(PSDK_PATH)/.
 	$(YOCTO_VARS) $(MAKE) app_utils
 	$(YOCTO_VARS) $(MAKE) tiovx
-	$(YOCTO_VARS) $(MAKE) platform_hlos
+	YOCTO_BUILD=1 $(YOCTO_VARS) $(MAKE) platform_hlos
 	$(YOCTO_VARS) $(MAKE) imaging
 	$(YOCTO_VARS) $(MAKE) video_io
 

@@ -343,6 +343,8 @@ static inline void UART_procLineStatusErr(UART_Handle handle)
             }
             /* dummy read, clear the RX line status interrupt */
             (void)UART_v1_readData(handle, (uint32_t)(object->readSize));
+            /* Release the busy flag so a new UART_read() is accepted after the error */
+            object->readSize = 0U;
             UARTIntDisable(hwAttrs->baseAddr, UART_INT_RHR_CTI | UART_INT_LINE_STAT);
 
             /* Reset the read buffer and read count so we can pass it back */
